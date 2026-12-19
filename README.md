@@ -12,12 +12,6 @@ In your mod: Settings → Plugins → **+**, then paste:
 https://raw.githubusercontent.com/YogurtEffect/QuickAsk/main/dist/QuickAsk/
 ```
 
-If your mod rejects that link, use the GitHub Pages one instead (if enabled in the repo settings):
-
-```
-https://yogurteffect.github.io/QuickAsk/dist/QuickAsk/
-```
-
 Then open the plugin's settings and paste a free Gemini API key from [aistudio.google.com](https://aistudio.google.com) (Google account needed, no credit card).
 
 ## Usage
