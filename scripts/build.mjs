@@ -2,7 +2,7 @@
 // @vendetta/* imports become globals (vendetta.*), react becomes window.React.
 import { build } from "esbuild";
 import { createHash } from "crypto";
-import { readFile, readdir, writeFile, mkdir, rm } from "fs/promises";
+import { readFile, readdir, writeFile, mkdir, rm, rename } from "fs/promises";
 
 const externals = {
   filter: /^(@vendetta\/.+|react|react-native)$/,
@@ -54,10 +54,11 @@ for (const name of plugins) {
 return __plugin;})()`);
   const bundle = await readFile(outFile);
   const hash = createHash("sha256").update(bundle).digest("hex");
-  // Keep the name index.js: Distra fails to start plugins whose main file
-  // has a different name (TypeError in createFileBackend). Updates are still
-  // detected through the manifest hash.
-  manifest.main = "index.js";
+  // Hash in the filename: iOS caches index.js and keeps running an old
+  // version even after the manifest updates. A new name per build avoids it.
+  const finalName = `index.${hash.slice(0, 8)}.js`;
+  await rename(outFile, `./dist/${name}/${finalName}`);
+  manifest.main = finalName;
   manifest.hash = hash;
   await writeFile(`./dist/${name}/manifest.json`, JSON.stringify(manifest));
   console.log(`built ${name} (${bundle.length} bytes)`);
