@@ -5,32 +5,28 @@
 import { registerCommand } from "@vendetta/commands";
 import { findByProps } from "@vendetta/metro";
 import { clipboard } from "@vendetta/metro/common";
-import { storage } from "@vendetta/plugin";
 import { showToast } from "@vendetta/ui/toasts";
 import Settings from "./Settings";
+import { cfg, DEFAULT_MODEL } from "./config";
 
-const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const SHORT_PROMPT =
     "You are answering a question the user will paste into a Discord chat. " +
     "Reply briefly and casually, usually 1-3 sentences, plain text, no headings, no citations.";
 
-// Defaults (API key is entered by the user in settings, never in source)
-const defaults: Record<string, any> = { apiKey: "", model: DEFAULT_MODEL, shortAnswers: true, googleSearch: false, autoCopy: true };
-for (const k in defaults) if (storage[k] == null) storage[k] = defaults[k];
 
 const fit = (t: string) => (t.length > 1900 ? t.slice(0, 1900) + "\n... (cut off)" : t);
 
 async function callGemini(prompt: string, search: boolean) {
     const body: any = { contents: [{ role: "user", parts: [{ text: prompt }] }] };
-    if (storage.shortAnswers) body.systemInstruction = { parts: [{ text: SHORT_PROMPT }] };
+    if (cfg("shortAnswers")) body.systemInstruction = { parts: [{ text: SHORT_PROMPT }] };
     if (search) body.tools = [{ google_search: {} }];
 
-    const model = (storage.model || DEFAULT_MODEL).trim();
+    const model = (cfg("model") || DEFAULT_MODEL).trim();
     const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
         {
             method: "POST",
-            headers: { "Content-Type": "application/json", "x-goog-api-key": String(storage.apiKey).trim() },
+            headers: { "Content-Type": "application/json", "x-goog-api-key": String(cfg("apiKey")).trim() },
             body: JSON.stringify(body),
         },
     );
@@ -42,7 +38,7 @@ async function callGemini(prompt: string, search: boolean) {
 
 async function ask(prompt: string): Promise<{ ok: boolean; text: string; note?: string }> {
     try {
-        let searched = !!storage.googleSearch;
+        let searched = !!cfg("googleSearch");
         let r = await callGemini(prompt, searched);
         // Search grounding isn't free-tier on newer models: retry without it
         if (!r.res.ok && searched && ![401, 403, 404].includes(r.res.status)) {
@@ -64,7 +60,7 @@ async function ask(prompt: string): Promise<{ ok: boolean; text: string; note?: 
         return {
             ok: true,
             text,
-            note: storage.googleSearch && !(searched && r.json?.candidates?.[0]?.groundingMetadata)
+            note: cfg("googleSearch") && !(searched && r.json?.candidates?.[0]?.groundingMetadata)
                 ? "Answered without Google Search" : undefined,
         };
     } catch (e) {
@@ -103,7 +99,7 @@ export const onLoad = () => {
             const prompt = String(args.find(a => a.name === "prompt")?.value ?? "").trim();
             const channelId = ctx.channel.id;
 
-            if (!String(storage.apiKey ?? "").trim()) {
+            if (!String(cfg("apiKey") ?? "").trim()) {
                 return showLocal(channelId, "QuickAsk: add your Gemini API key in the plugin settings first (free at aistudio.google.com).");
             }
             if (!prompt) return null;
@@ -114,7 +110,7 @@ export const onLoad = () => {
 
             const answer = fit(r.text);
             let copied = false;
-            if (storage.autoCopy) {
+            if (cfg("autoCopy")) {
                 try { clipboard.setString(answer); copied = true; } catch { }
             }
             const notes = [copied ? "Copied to clipboard" : "", r.note ?? ""].filter(Boolean).join(" · ");

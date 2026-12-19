@@ -1,6 +1,7 @@
 import { React, ReactNative } from "@vendetta/metro/common";
 import { storage } from "@vendetta/plugin";
 import { useProxy } from "@vendetta/storage";
+import { cfg } from "./config";
 
 const { View, Text, TextInput, Switch, ScrollView } = ReactNative;
 
@@ -11,7 +12,7 @@ function Toggle({ label, hint, k }: { label: string; hint: string; k: string }) 
                 <Text style={{ color: "#fff", fontSize: 16 }}>{label}</Text>
                 <Text style={{ color: "#aaa", fontSize: 12 }}>{hint}</Text>
             </View>
-            <Switch value={!!storage[k]} onValueChange={(v: boolean) => { storage[k] = v; }} />
+            <Switch value={!!cfg(k)} onValueChange={(v: boolean) => { storage[k] = v; }} />
         </View>
     );
 }
@@ -31,7 +32,7 @@ export default function Settings() {
             </Text>
             <TextInput
                 style={input}
-                value={storage.apiKey}
+                value={cfg("apiKey")}
                 onChangeText={(v: string) => { storage.apiKey = v; }}
                 secureTextEntry
                 autoCapitalize="none"
@@ -43,7 +44,7 @@ export default function Settings() {
             <Text style={{ color: "#fff", fontSize: 16 }}>Model</Text>
             <TextInput
                 style={input}
-                value={storage.model}
+                value={cfg("model")}
                 onChangeText={(v: string) => { storage.model = v; }}
                 autoCapitalize="none"
                 autoCorrect={false}
