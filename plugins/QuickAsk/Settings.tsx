@@ -1,12 +1,17 @@
-import { React, ReactNative } from "@vendetta/metro/common";
-import { storage } from "@vendetta/plugin";
 import { cfg } from "./config";
+
+declare const vendetta: any;
 
 // No `@vendetta/storage` import (useProxy): importing it makes Distra fail
 // with "Failed to start" (TypeError in createFileBackend). The page re-renders
 // itself after each change instead, like the Moyai plugin does.
+// React/ReactNative/storage are read straight from `vendetta` while the page
+// renders (like the Commands plugin): through the bundler's import wrapper,
+// React.createElement was undefined in Distra.
 
 export default function Settings() {
+    const { React, ReactNative } = vendetta.metro.common;
+    const storage = vendetta.plugin.storage;
     const { View, Text, TextInput, Switch, ScrollView } = ReactNative;
     // If the page is ever called outside React rendering, hooks throw;
     // fall back to no re-render instead of crashing the plugin.
