@@ -2,10 +2,14 @@
 // Sends ONLY your prompt to Google Gemini and shows the answer to you alone.
 // Nothing is ever posted to the channel: you copy the answer and send it yourself.
 
-import { registerCommand } from "@vendetta/commands";
-import { findByProps } from "@vendetta/metro";
-import { clipboard } from "@vendetta/metro/common";
-import { showToast } from "@vendetta/ui/toasts";
+// Distra APIs are read straight from the `vendetta` object each time they are
+// used, like the Commands plugin. Going through the bundler's import wrapper
+// gave broken functions in Distra (React.createElement was undefined).
+declare const vendetta: any;
+const registerCommand = (cmd: any) => vendetta.commands.registerCommand(cmd);
+const findByProps = (...props: string[]) => vendetta.metro.findByProps(...props);
+const showToast = (msg: string) => vendetta.ui.toasts.showToast(msg);
+const setClipboard = (text: string) => vendetta.metro.common.clipboard.setString(text);
 import Settings from "./Settings";
 import { cfg, DEFAULT_MODEL } from "./config";
 
@@ -112,7 +116,7 @@ const onLoad = () => {
             const answer = fit(r.text);
             let copied = false;
             if (cfg("autoCopy")) {
-                try { clipboard.setString(answer); copied = true; } catch { }
+                try { setClipboard(answer); copied = true; } catch { }
             }
             const notes = [copied ? "Copied to clipboard" : "", r.note ?? ""].filter(Boolean).join(" · ");
             return showLocal(

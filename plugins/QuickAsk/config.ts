@@ -1,4 +1,4 @@
-import { storage } from "@vendetta/plugin";
+declare const vendetta: any;
 
 export const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
@@ -13,4 +13,4 @@ const defaults: Record<string, any> = {
     autoCopy: true,
 };
 
-export const cfg = (k: string): any => storage[k] ?? defaults[k];
+export const cfg = (k: string): any => vendetta.plugin.storage[k] ?? defaults[k];
