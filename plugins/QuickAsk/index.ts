@@ -81,6 +81,7 @@ function showLocal(channelId: string, content: string) {
 let unregister: undefined | (() => void);
 
 const onLoad = () => {
+  try {
     unregister = registerCommand({
         name: "ask",
         displayName: "ask",
@@ -126,6 +127,10 @@ const onLoad = () => {
 
         },
     });
+    try { showToast("QuickAsk loaded: /ask ready"); } catch { }
+  } catch (e: any) {
+    try { showToast("QuickAsk: could not add /ask: " + String(e?.message ?? e)); } catch { }
+  }
 };
 
 const onUnload = () => unregister?.();
