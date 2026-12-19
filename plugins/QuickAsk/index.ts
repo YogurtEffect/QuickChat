@@ -80,7 +80,7 @@ function showLocal(channelId: string, content: string) {
 
 let unregister: undefined | (() => void);
 
-export const onLoad = () => {
+const onLoad = () => {
     unregister = registerCommand({
         name: "ask",
         displayName: "ask",
@@ -128,6 +128,8 @@ export const onLoad = () => {
     });
 };
 
-export const onUnload = () => unregister?.();
+const onUnload = () => unregister?.();
 
-export const settings = Settings;
+// One default object, like working Distra plugins (Moyai). Separate named
+// exports made Distra call the settings page while starting the plugin.
+export default { onLoad, onUnload, settings: Settings };

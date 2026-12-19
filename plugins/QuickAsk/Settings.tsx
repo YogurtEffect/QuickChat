@@ -8,7 +8,10 @@ import { cfg } from "./config";
 
 export default function Settings() {
     const { View, Text, TextInput, Switch, ScrollView } = ReactNative;
-    const [, rerender] = React.useReducer((n: number) => ~n, 0);
+    // If the page is ever called outside React rendering, hooks throw;
+    // fall back to no re-render instead of crashing the plugin.
+    let rerender: () => void = () => { };
+    try { rerender = React.useReducer((n: number) => ~n, 0)[1] as any; } catch { }
     const set = (k: string, v: any) => { storage[k] = v; rerender(); };
 
     const input = {
