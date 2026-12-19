@@ -1,8 +1,0 @@
-{
-  "name": "QuickAskT4",
-  "description": "QuickAsk bisect test 4",
-  "authors": [{ "name": "texme", "id": "0" }],
-  "main": "index.ts",
-  "vendetta": { "icon": "ic_application_command_24px" },
-  "version": "1.0.0"
-}

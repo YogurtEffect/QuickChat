@@ -1,2 +1,0 @@
-(function(){var __plugin=(()=>{var c=Object.defineProperty;var e=Object.getOwnPropertyDescriptor;var p=Object.getOwnPropertyNames;var r=Object.prototype.hasOwnProperty;var s=(n,o)=>{for(var a in o)c(n,a,{get:o[a],enumerable:!0})},x=(n,o,a,d)=>{if(o&&typeof o=="object"||typeof o=="function")for(let t of p(o))!r.call(n,t)&&t!==a&&c(n,t,{get:()=>o[t],enumerable:!(d=e(o,t))||d.enumerable});return n};var l=n=>x(c({},"__esModule",{value:!0}),n);var b={};s(b,{onLoad:()=>L,onUnload:()=>U});var L=()=>{},U=()=>{};return l(b);})();
-return __plugin;})()
