@@ -9,4 +9,4 @@ ${f}`+(w?`
 `+String((u=n==null?void 0:n.stack)!=null?u:"").split(`
 `).slice(0,3).join(`
 `);try{return b(o.channel.id,a)}catch{return{type:4,data:{content:a,flags:64}}}}}});try{(0,A.showToast)("QuickAsk loaded: /ask ready")}catch{}}catch(e){try{(0,A.showToast)("QuickAsk: could not add /ask: "+String((t=e==null?void 0:e.message)!=null?t:e))}catch{}}},le=()=>v==null?void 0:v(),ce={onLoad:ie,onUnload:le,settings:$};return ne(de);})();
-return __plugin;})()
+var __p=__plugin&&__plugin.default?__plugin.default:__plugin;return{default:{onLoad:__p.onLoad,onUnload:__p.onUnload,settings:__p.settings},__esModule:true};})()

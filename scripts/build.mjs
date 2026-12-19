@@ -51,7 +51,7 @@ for (const name of plugins) {
   // Loaders evaluate `return <code>`, so the bundle must be ONE expression
   const raw = (await readFile(outFile, "utf8")).trim();
   await writeFile(outFile, `(function(){${raw}
-return __plugin;})()`);
+var __p=__plugin&&__plugin.default?__plugin.default:__plugin;return{default:{onLoad:__p.onLoad,onUnload:__p.onUnload,settings:__p.settings},__esModule:true};})()`);
   const bundle = await readFile(outFile);
   const hash = createHash("sha256").update(bundle).digest("hex");
   // Hash in the filename: iOS caches index.js and keeps running an old
