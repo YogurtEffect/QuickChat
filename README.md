@@ -12,7 +12,19 @@ In your mod: Settings → Plugins → **+**, then paste:
 https://raw.githubusercontent.com/YogurtEffect/QuickAsk/main/dist/QuickAsk/
 ```
 
-Open the plugin's settings and paste a free Gemini API key from [aistudio.google.com](https://aistudio.google.com) (Google account needed, no credit card).
+If your mod rejects that link, use the GitHub Pages one instead (if enabled in the repo settings):
+
+```
+https://yogurteffect.github.io/QuickAsk/dist/QuickAsk/
+```
+
+Then open the plugin's settings and paste a free Gemini API key from [aistudio.google.com](https://aistudio.google.com) (Google account needed, no credit card).
+
+## Usage
+
+In any chat, type `/ask`, fill in the `prompt` field and send. The answer appears only for you and is copied to your clipboard. Paste it wherever you want.
+
+If you hit the free daily limit, the plugin tells you; limits reset daily.
 
 ## Safe by design
 

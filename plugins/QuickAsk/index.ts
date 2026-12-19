@@ -52,6 +52,9 @@ async function ask(prompt: string): Promise<{ ok: boolean; text: string; note?: 
             searched = false;
             r = await callGemini(prompt, false);
         }
+        if (r.res.status === 429) {
+            return { ok: false, text: "Free daily limit reached. Try again later (limits reset daily)." };
+        }
         if (!r.res.ok) {
             return { ok: false, text: `Gemini error (HTTP ${r.res.status}): ${r.json?.error?.message ?? r.raw.slice(0, 300)}` };
         }

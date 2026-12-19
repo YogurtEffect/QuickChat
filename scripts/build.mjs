@@ -2,7 +2,7 @@
 // @vendetta/* imports become globals (vendetta.*), react becomes window.React.
 import { build } from "esbuild";
 import { createHash } from "crypto";
-import { readFile, readdir, writeFile, mkdir } from "fs/promises";
+import { readFile, readdir, writeFile, mkdir, rm, rename } from "fs/promises";
 
 const externals = {
   filter: /^(@vendetta\/.+|react|react-native)$/,
@@ -30,6 +30,7 @@ const plugins = only.length ? only : await readdir("./plugins");
 for (const name of plugins) {
   const manifest = JSON.parse(await readFile(`./plugins/${name}/manifest.json`, "utf8"));
   const outFile = `./dist/${name}/index.js`;
+  await rm(`./dist/${name}`, { recursive: true, force: true });
   await mkdir(`./dist/${name}`, { recursive: true });
 
   await build({
@@ -52,8 +53,12 @@ for (const name of plugins) {
   await writeFile(outFile, `(function(){${raw}
 return __plugin;})()`);
   const bundle = await readFile(outFile);
-  manifest.main = "index.js";
-  manifest.hash = createHash("sha256").update(bundle).digest("hex");
+  const hash = createHash("sha256").update(bundle).digest("hex");
+  // Hash in the filename so phones/CDNs can never serve a stale copy
+  const finalName = `index.${hash.slice(0, 8)}.js`;
+  await rename(outFile, `./dist/${name}/${finalName}`);
+  manifest.main = finalName;
+  manifest.hash = hash;
   await writeFile(`./dist/${name}/manifest.json`, JSON.stringify(manifest));
   console.log(`built ${name} (${bundle.length} bytes)`);
 }
