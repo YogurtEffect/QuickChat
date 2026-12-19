@@ -44,11 +44,13 @@ for (const name of plugins) {
     jsxFactory: "React.createElement",
     jsxFragment: "React.Fragment",
     plugins: [globalsPlugin],
-    // Vendetta reads the plugin exports from the eval completion value
-    footer: { js: "__plugin;" },
     logLevel: "warning",
   });
 
+  // Loaders evaluate `return <code>`, so the bundle must be ONE expression
+  const raw = (await readFile(outFile, "utf8")).trim();
+  await writeFile(outFile, `(function(){${raw}
+return __plugin;})()`);
   const bundle = await readFile(outFile);
   manifest.main = "index.js";
   manifest.hash = createHash("sha256").update(bundle).digest("hex");

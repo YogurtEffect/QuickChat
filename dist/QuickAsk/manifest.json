@@ -1,1 +1,1 @@
-{"name":"QuickAsk","description":"Local /ask command: Gemini answers only you, copy and send it yourself.","authors":[{"name":"texme","id":"0"}],"main":"index.js","vendetta":{"icon":"ic_application_command_24px"},"hash":"775836066ac7d78fafd4475fb86bbbdc3a0769c3e7c83823601a9aef0e935066"}
+{"name":"QuickAsk","description":"Local /ask command: Gemini answers only you, copy and send it yourself.","authors":[{"name":"texme","id":"0"}],"main":"index.js","vendetta":{"icon":"ic_application_command_24px"},"hash":"93aa9b0226bbfcdefd4983e8b8d9e02a24b3b69a00b3301f24a82937bf6fd72c"}
