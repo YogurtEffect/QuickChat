@@ -15,11 +15,8 @@ const SHORT_PROMPT =
     "Reply briefly and casually, usually 1-3 sentences, plain text, no headings, no citations.";
 
 // Defaults (API key is entered by the user in settings, never in source)
-storage.apiKey ??= "";
-storage.model ??= DEFAULT_MODEL;
-storage.shortAnswers ??= true;
-storage.googleSearch ??= false;
-storage.autoCopy ??= true;
+const defaults: Record<string, any> = { apiKey: "", model: DEFAULT_MODEL, shortAnswers: true, googleSearch: false, autoCopy: true };
+for (const k in defaults) if (storage[k] == null) storage[k] = defaults[k];
 
 const fit = (t: string) => (t.length > 1900 ? t.slice(0, 1900) + "\n... (cut off)" : t);
 
@@ -102,6 +99,7 @@ export const onLoad = () => {
         inputType: 1,
         type: 1,
         execute: async (args: any[], ctx: any) => {
+          try {
             const prompt = String(args.find(a => a.name === "prompt")?.value ?? "").trim();
             const channelId = ctx.channel.id;
 
@@ -110,7 +108,7 @@ export const onLoad = () => {
             }
             if (!prompt) return null;
 
-            showToast("Asking Gemini...");
+            try { showToast("Asking Gemini..."); } catch { }
             const r = await ask(prompt);
             if (!r.ok) return showLocal(channelId, `QuickAsk: ${fit(r.text)}`);
 
@@ -124,6 +122,12 @@ export const onLoad = () => {
                 channelId,
                 `> ${fit(prompt).split("\n").join("\n> ")}\n\n${answer}` + (notes ? `\n\n-# ${notes}` : ""),
             );
+          } catch (e: any) {
+            // Show the real cause instead of a vague engine error
+            const msg = "QuickAsk crashed: " + String(e?.message ?? e) + "\n" + String(e?.stack ?? "").split("\n").slice(0, 3).join("\n");
+            try { return showLocal(ctx.channel.id, msg); } catch { return { type: 4, data: { content: msg, flags: 64 } }; }
+          }
+
         },
     });
 };
