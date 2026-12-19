@@ -1,0 +1,7 @@
+{
+  "name": "QuickAsk",
+  "description": "Local /ask command: Gemini answers only you, copy and send it yourself.",
+  "authors": [{ "name": "texme", "id": "0" }],
+  "main": "index.ts",
+  "vendetta": { "icon": "ic_application_command_24px" }
+}

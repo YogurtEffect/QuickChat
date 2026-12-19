@@ -1,0 +1,1 @@
+{"name":"QuickAsk","description":"Local /ask command: Gemini answers only you, copy and send it yourself.","authors":[{"name":"texme","id":"0"}],"main":"index.js","vendetta":{"icon":"ic_application_command_24px"},"hash":"775836066ac7d78fafd4475fb86bbbdc3a0769c3e7c83823601a9aef0e935066"}
