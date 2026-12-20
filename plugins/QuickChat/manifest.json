@@ -1,6 +1,6 @@
 {
   "name": "QuickChat",
-  "description": "Local /ask and /translate: Gemini answers only you, copy and send it yourself.",
+  "description": "Local /ask, /translate, /style, /fix and /emojify: results only you see, copy and send them yourself.",
   "authors": [{ "name": "YogurtEffect", "id": "0" }],
   "main": "index.ts",
   "vendetta": { "icon": "ic_application_command_24px" },

@@ -1,9 +1,12 @@
 # QuickChat
 
-Two small Discord commands, on **phone** and **PC**:
+Small Discord commands powered by Google Gemini, on **phone** and **PC**:
 
-- **`/ask`**: ask Google Gemini anything.
+- **`/ask`**: ask Gemini anything.
 - **`/translate`**: translate your text into another language.
+- **`/style`**: rewrite your message in a style (funny, polite, pirate, ...).
+- **`/fix`**: fix spelling and grammar.
+- **`/emojify`**: add fitting emojis to your message.
 
 The result is shown **only to you** ("Only you can see this") and copied to your clipboard. You paste it into chat yourself.
 
@@ -27,7 +30,7 @@ Works with Discord mods in the Vendetta family (Distra, Kettu, Revenge, ...).
    ```
 4. Make sure **QuickChat** is switched on in the plugin list.
 5. Open QuickChat's settings (gear icon) and paste your API key into **Gemini API key**.
-6. Try it in any chat: type `/ask` or `/translate`, fill in the fields, send.
+6. Try it in any chat: type `/ask`, `/translate`, `/style`, `/fix` or `/emojify`, fill in the fields, send.
 
 ## Step 2b: Install on PC (Equicord / Equibop)
 
@@ -51,12 +54,15 @@ The PC version is a custom plugin, so Equicord must be built from source. You ne
 5. In Discord go to **Settings → Equicord → Plugins**, search for **QuickChat** and enable it.
 6. Open QuickChat's settings and paste your API key.
 7. **Turn off MoreCommands.** It has its own `/ask` and the two conflict.
-8. Try it: type `/ask` or `/translate`, fill in the fields, send.
+8. Try it: type `/ask`, `/translate`, `/style`, `/fix` or `/emojify`, fill in the fields, send.
 
 ## Usage
 
 - **`/ask prompt:<question>`**: Gemini answers briefly. Turn off **Short answers** in settings for longer replies.
 - **`/translate text:<message> to:<language>`**: translates your message. `to` is optional; leave it out to use the **Default translation language** from settings (English unless you change it). Only the translation is copied, ready to paste.
+- **`/style style:<style> text:<message>`**: pick a style (Funny, Polite, Shorter, Formal, Casual, Flirty, Sarcastic, Dramatic, Wholesome, Gen Z slang, Pirate, Shakespeare), then type your message.
+- **`/fix text:<message>`**: fixes spelling, grammar and punctuation, keeping your tone.
+- **`/emojify text:<message>`**: adds a few fitting emojis without changing your words.
 
 If you hit the free daily limit, the plugin says so. Limits reset daily.
 
