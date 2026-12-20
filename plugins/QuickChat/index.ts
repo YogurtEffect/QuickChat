@@ -47,21 +47,29 @@ const EMOJIFY_PROMPT =
 const fit = (t: string) => (t.length > 1900 ? t.slice(0, 1900) + "\n... (cut off)" : t);
 const quote = (t: string) => "> " + fit(t).split("\n").join("\n> ");
 
+// Never wait forever: a stuck request becomes a visible error instead of silence.
+function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
+    return new Promise((resolve, reject) => {
+        const t = setTimeout(() => reject(new Error(`${what} took longer than ${ms / 1000} seconds`)), ms);
+        p.then(v => { clearTimeout(t); resolve(v); }, e => { clearTimeout(t); reject(e); });
+    });
+}
+
 async function callGemini(prompt: string, system: string, search: boolean) {
     const body: any = { contents: [{ role: "user", parts: [{ text: prompt }] }] };
     if (system) body.systemInstruction = { parts: [{ text: system }] };
     if (search) body.tools = [{ google_search: {} }];
 
     const model = (cfg("model") || DEFAULT_MODEL).trim();
-    const res = await fetch(
+    const res = await withTimeout(fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
         {
             method: "POST",
             headers: { "Content-Type": "application/json", "x-goog-api-key": String(cfg("apiKey")).trim() },
             body: JSON.stringify(body),
         },
-    );
-    const raw = await res.text();
+    ), 30000, "Gemini");
+    const raw = await withTimeout(res.text(), 30000, "Gemini");
     let json: any = null;
     try { json = JSON.parse(raw); } catch { }
     return { res, raw, json };
@@ -110,9 +118,11 @@ function showLocal(channelId: string, content: string) {
 }
 
 // Send the result to the chat as your message (one message, because you ran the command).
-function sendToChat(channelId: string, content: string) {
+// Waits for the send, so a failure is shown instead of silently doing nothing.
+async function sendToChat(channelId: string, content: string) {
     const actions: any = findByProps("sendMessage", "receiveMessage");
-    actions.sendMessage(channelId, { content, tts: false, invalidEmojis: [], validNonShortcutEmojis: [] });
+    if (!actions?.sendMessage) throw new Error("Discord's send function wasn't found");
+    await withTimeout(Promise.resolve(actions.sendMessage(channelId, { content, tts: false, invalidEmojis: [], validNonShortcutEmojis: [] })), 15000, "Sending");
 }
 
 // Shared flow: check key, call Gemini, then send the result (or show it only to you)
@@ -129,7 +139,7 @@ async function run(ctx: any, shown: string, prompt: string, system: string, sear
         const result = fit(r.text);
         if (cfg("autoSend")) {
             try {
-                sendToChat(channelId, result);
+                await sendToChat(channelId, result);
                 return null;
             } catch (e: any) {
                 // Couldn't send: show it to the user instead, with the reason
