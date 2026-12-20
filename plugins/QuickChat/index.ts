@@ -118,6 +118,22 @@ function showLocal(channelId: string, content: string) {
 }
 
 // Send the result to the chat as your message (one message, because you ran the command).
+// Waits for the send, so a failure is shown instead of silently doing nothing.
+async function sendToChat(channelId: string, content: string) {
+    const actions: any = findByProps("sendMessage", "receiveMessage");
+    if (!actions?.sendMessage) throw new Error("Discord's send function wasn't found");
+    // Discord mobile reads options.nonce (4th argument), so it must be passed: a fresh snowflake-style ID.
+    let nonce: string;
+    try { nonce = String((BigInt(Date.now() - 1420070400000) << BigInt(22)) + BigInt(Math.floor(Math.random() * 4194304))); }
+    catch { nonce = String(Date.now()); }
+    await withTimeout(Promise.resolve(actions.sendMessage(
+        channelId,
+        { content, tts: false, invalidEmojis: [], validNonShortcutEmojis: [] },
+        undefined,
+        { nonce },
+    )), 15000, "Sending");
+}
+
 // Shared flow: check key, call Gemini, then send the result (or show it only to you)
 async function run(ctx: any, shown: string, prompt: string, system: string, search: boolean) {
     const channelId = ctx.channel.id;
@@ -130,9 +146,15 @@ async function run(ctx: any, shown: string, prompt: string, system: string, sear
         if (!r.ok) return showLocal(channelId, `QuickChat: ${fit(r.text)}`);
 
         const result = fit(r.text);
-        // Returning { content } makes the mod (Bunny/Kettu/Revenge family) send it as your
-        // message, the same way commands like /useless do. It handles the nonce itself.
-        if (cfg("autoSend")) return { content: result };
+        if (cfg("autoSend")) {
+            try {
+                await sendToChat(channelId, result);
+                return null;
+            } catch (e: any) {
+                // Couldn't send: show it to the user instead, with the reason
+                r.note = [r.note, "Couldn't send automatically: " + String(e?.message ?? e)].filter(Boolean).join(" · ");
+            }
+        }
         let copied = false;
         if (cfg("autoCopy")) {
             try { setClipboard(result); copied = true; } catch { }
