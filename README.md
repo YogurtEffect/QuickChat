@@ -2,7 +2,7 @@
 
 Small Discord commands powered by Google Gemini, on **phone** and **PC**:
 
-- **`/ask`**: ask Gemini anything.
+- **`/ask`**: ask Gemini anything. Answers are **short by default** (1-3 sentences, made for chat). Turn off **Short answers** in settings for longer, detailed replies.
 - **`/translate`**: translate your text into another language.
 - **`/style`**: rewrite your message in a style (funny, polite, pirate, ...).
 - **`/fix`**: fix spelling and grammar.
@@ -58,7 +58,7 @@ The PC version is a custom plugin, so Equicord must be built from source. You ne
 
 ## Usage
 
-- **`/ask prompt:<question>`**: Gemini answers briefly. Turn off **Short answers** in settings for longer replies.
+- **`/ask prompt:<question>`**: Gemini is set to give **short answers** by default: usually 1-3 casual sentences in plain text, ready to paste into chat. For longer, more detailed replies, turn off **Short answers** in QuickChat's settings. (This only affects `/ask`; the other commands just return your rewritten text.)
 - **`/translate text:<message> to:<language>`**: translates your message. On PC `to` is a list; on phone type the language (e.g. `spanish`). `to` is optional; leave it out to use the **Default translation language** from settings (English unless you change it). Only the translation is copied, ready to paste.
 - **`/style style:<style> text:<message>`**: choose a style (Funny, Polite, Shorter, Formal, Casual, Flirty, Sarcastic, Dramatic, Wholesome, Gen Z slang, Pirate, Shakespeare), then type your message. On PC you pick from a list; on phone you type the style, and any style works (e.g. "like a cowboy").
 - **`/fix text:<message>`**: fixes spelling, grammar and punctuation, keeping your tone.
