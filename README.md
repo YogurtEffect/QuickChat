@@ -59,8 +59,8 @@ The PC version is a custom plugin, so Equicord must be built from source. You ne
 ## Usage
 
 - **`/ask prompt:<question>`**: Gemini answers briefly. Turn off **Short answers** in settings for longer replies.
-- **`/translate text:<message> to:<language>`**: translates your message. `to` is optional; leave it out to use the **Default translation language** from settings (English unless you change it). Only the translation is copied, ready to paste.
-- **`/style style:<style> text:<message>`**: pick a style (Funny, Polite, Shorter, Formal, Casual, Flirty, Sarcastic, Dramatic, Wholesome, Gen Z slang, Pirate, Shakespeare), then type your message.
+- **`/translate text:<message> to:<language>`**: translates your message. On PC `to` is a list; on phone type the language (e.g. `spanish`). `to` is optional; leave it out to use the **Default translation language** from settings (English unless you change it). Only the translation is copied, ready to paste.
+- **`/style style:<style> text:<message>`**: choose a style (Funny, Polite, Shorter, Formal, Casual, Flirty, Sarcastic, Dramatic, Wholesome, Gen Z slang, Pirate, Shakespeare), then type your message. On PC you pick from a list; on phone you type the style, and any style works (e.g. "like a cowboy").
 - **`/fix text:<message>`**: fixes spelling, grammar and punctuation, keeping your tone.
 - **`/emojify text:<message>`**: adds a few fitting emojis without changing your words.
 
