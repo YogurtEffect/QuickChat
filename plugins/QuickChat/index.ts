@@ -118,20 +118,16 @@ function showLocal(channelId: string, content: string) {
 }
 
 // Send the result to the chat as your message (one message, because you ran the command).
-// Waits for the send, so a failure is shown instead of silently doing nothing.
+// Sent exactly the way the Commands plugin's /useless does (kmmiio99o/vd-plugins), which works on Distra:
+// findByProps("sendMessage") with ONLY that prop, { content }, undefined, { nonce: Date.now() }.
 async function sendToChat(channelId: string, content: string) {
-    const actions: any = findByProps("sendMessage", "receiveMessage");
+    const actions: any = findByProps("sendMessage");
     if (!actions?.sendMessage) throw new Error("Discord's send function wasn't found");
-    // Discord mobile reads options.nonce (4th argument), so it must be passed: a fresh snowflake-style ID.
-    let nonce: string;
-    try { nonce = String((BigInt(Date.now() - 1420070400000) << BigInt(22)) + BigInt(Math.floor(Math.random() * 4194304))); }
-    catch { nonce = String(Date.now()); }
-    await withTimeout(Promise.resolve(actions.sendMessage(
-        channelId,
-        { content, tts: false, invalidEmojis: [], validNonShortcutEmojis: [] },
-        undefined,
-        { nonce },
-    )), 15000, "Sending");
+    const sent = actions.sendMessage(channelId, { content }, void 0, { nonce: Date.now().toString() });
+    // Don't wait for it (like /useless), but still report a later failure.
+    Promise.resolve(sent).catch((e: any) => {
+        try { showToast("QuickChat: couldn't send: " + String(e?.message ?? e)); } catch { }
+    });
 }
 
 // Shared flow: check key, call Gemini, then send the result (or show it only to you)
