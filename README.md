@@ -8,7 +8,7 @@ Small Discord commands powered by Google Gemini, on **phone** and **PC**:
 - **`/fix`**: fix spelling and grammar.
 - **`/emojify`**: add fitting emojis to your message.
 
-The result is shown **only to you** ("Only you can see this") and copied to your clipboard. You paste it into chat yourself.
+The result is **sent to the chat as your message**, right after you run the command (like Discord's own `/shrug`). Prefer to check it first? Turn off **Send automatically** in QuickChat's settings: the result is then shown **only to you** ("Only you can see this") and copied to your clipboard, so you can paste it yourself. Errors (no API key, daily limit...) are always shown only to you.
 
 ## Step 1: Get a free Gemini API key
 
@@ -59,7 +59,7 @@ The PC version is a custom plugin, so Equicord must be built from source. You ne
 ## Usage
 
 - **`/ask prompt:<question>`**: Gemini is set to give **short answers** by default: usually 1-3 casual sentences in plain text, ready to paste into chat. For longer, more detailed replies, turn off **Short answers** in QuickChat's settings. (This only affects `/ask`; the other commands just return your rewritten text.)
-- **`/translate text:<message> to:<language>`** (phone only): translates your message. Type the language (e.g. `spanish`). Only the translation is copied, ready to paste.
+- **`/translate text:<message> to:<language>`** (phone only): translates your message. Type the language (e.g. `spanish`). Only the translation is sent (or copied, with Send automatically off).
 - **`/style style:<style> text:<message>`**: choose a style (Funny, Polite, Shorter, Formal, Casual, Flirty, Sarcastic, Dramatic, Wholesome, Gen Z slang, Pirate, Shakespeare), then type your message. On PC you pick from a list; on phone you type the style, and any style works (e.g. "like a cowboy").
 - **`/fix text:<message>`**: fixes spelling, grammar and punctuation, keeping your tone.
 - **`/emojify text:<message>`**: adds a few fitting emojis without changing your words.
@@ -76,7 +76,7 @@ If you hit the free daily limit, the plugin says so. Limits reset daily.
 
 ## Safe by design
 
-- Never posts anything to the channel. You send the result yourself.
+- Sends **one** message, only when you run a command yourself. Nothing is ever sent on its own, so it isn't a self-bot. With **Send automatically** off, nothing is posted at all: you send the result yourself.
 - Only the text you type goes to Gemini. Other people's messages are never read or sent.
 - Your API key stays on your device and is never in this repo.
 

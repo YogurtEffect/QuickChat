@@ -1,6 +1,8 @@
 // QuickChat - local /ask, /translate, /style, /fix and /emojify commands for Vendetta-family mods (Distra, Kettu, Revenge...)
-// Sends ONLY the text you type to Google Gemini and shows the result to you alone.
-// Nothing is ever posted to the channel: you copy the result and send it yourself.
+// Sends ONLY the text you type to Google Gemini. With "Send automatically" on (default), the result is
+// sent to the chat as your message, once per command you run (like Discord's own /shrug).
+// With it off, the result is shown only to you and copied, so you can send it yourself.
+// Errors are always shown only to you.
 
 import Settings from "./Settings";
 import { cfg, DEFAULT_MODEL } from "./config";
@@ -107,7 +109,13 @@ function showLocal(channelId: string, content: string) {
     return { type: 4, data: { content, flags: 64 } };
 }
 
-// Shared flow: check key, call Gemini, copy the result, show it locally
+// Send the result to the chat as your message (one message, because you ran the command).
+function sendToChat(channelId: string, content: string) {
+    const actions: any = findByProps("sendMessage", "receiveMessage");
+    actions.sendMessage(channelId, { content, tts: false, invalidEmojis: [], validNonShortcutEmojis: [] });
+}
+
+// Shared flow: check key, call Gemini, then send the result (or show it only to you)
 async function run(ctx: any, shown: string, prompt: string, system: string, search: boolean) {
     const channelId = ctx.channel.id;
     try {
@@ -119,6 +127,15 @@ async function run(ctx: any, shown: string, prompt: string, system: string, sear
         if (!r.ok) return showLocal(channelId, `QuickChat: ${fit(r.text)}`);
 
         const result = fit(r.text);
+        if (cfg("autoSend")) {
+            try {
+                sendToChat(channelId, result);
+                return null;
+            } catch (e: any) {
+                // Couldn't send: show it to the user instead, with the reason
+                r.note = [r.note, "Couldn't send automatically: " + String(e?.message ?? e)].filter(Boolean).join(" · ");
+            }
+        }
         let copied = false;
         if (cfg("autoCopy")) {
             try { setClipboard(result); copied = true; } catch { }
@@ -136,8 +153,8 @@ const opt = (args: any[], name: string) => String(args.find(a => a.name === name
 
 const askCommand = {
     name: "ask", displayName: "ask",
-    description: "Ask Gemini something. Only you see the answer.",
-    displayDescription: "Ask Gemini something. Only you see the answer.",
+    description: "Ask Gemini something.",
+    displayDescription: "Ask Gemini something.",
     options: [{
         name: "prompt", displayName: "prompt",
         description: "Your question", displayDescription: "Your question",
@@ -155,8 +172,8 @@ const askCommand = {
 // "send it as a message?" instead of running it). Values are typed freely.
 const translateCommand = {
     name: "translate", displayName: "translate",
-    description: "Translate text. Only you see it; it's copied so you can send it.",
-    displayDescription: "Translate text. Only you see it; it's copied so you can send it.",
+    description: "Translate your message.",
+    displayDescription: "Translate your message.",
     options: [
         {
             name: "text", displayName: "text",
@@ -184,8 +201,8 @@ const textOption = (name: string, description: string) => ({
 
 const styleCommand = {
     name: "style", displayName: "style",
-    description: "Rewrite your message in a style. Only you see it; it's copied.",
-    displayDescription: "Rewrite your message in a style. Only you see it; it's copied.",
+    description: "Rewrite your message in a style.",
+    displayDescription: "Rewrite your message in a style.",
     options: [
         {
             name: "style", displayName: "style",
@@ -217,8 +234,8 @@ const simpleCommand = (name: string, description: string, label: string, system:
     },
 });
 
-const fixCommand = simpleCommand("fix", "Fix spelling and grammar. Only you see it; it's copied.", "fixed", FIX_PROMPT);
-const emojifyCommand = simpleCommand("emojify", "Add emojis to your message. Only you see it; it's copied.", "emojified", EMOJIFY_PROMPT);
+const fixCommand = simpleCommand("fix", "Fix the spelling and grammar of your message.", "fixed", FIX_PROMPT);
+const emojifyCommand = simpleCommand("emojify", "Add emojis to your message.", "emojified", EMOJIFY_PROMPT);
 
 let unregisters: (() => void)[] = [];
 

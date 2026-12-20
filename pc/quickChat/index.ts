@@ -6,13 +6,16 @@
  * /fix <text>                ->  spelling and grammar fixed
  * /emojify <text>            ->  emojis added
  *
- * Results are shown as ephemeral "Only you can see this" messages and copied to the
- * clipboard. Nothing is ever sent to the channel; you send it yourself.
+ * With "Send automatically" on (default), the result is sent to the chat as your message,
+ * once per command you run (like Discord's own /shrug). With it off, the result is shown
+ * as an "Only you can see this" message and copied, so you can send it yourself.
+ * Errors are always shown only to you.
  */
 
 import { ApplicationCommandInputType, ApplicationCommandOptionType, findOption, sendBotMessage } from "@api/Commands";
 import { definePluginSettings } from "@api/Settings";
 import { copyToClipboard } from "@utils/clipboard";
+import { sendMessage } from "@utils/discord";
 import definePlugin, { OptionType, PluginNative } from "@utils/types";
 
 const Native = VencordNative.pluginHelpers.QuickChat as PluginNative<typeof import("./native")>;
@@ -40,9 +43,14 @@ const settings = definePluginSettings({
         description: "Ask for short, chat-friendly answers",
         default: true
     },
+    autoSend: {
+        type: OptionType.BOOLEAN,
+        description: "Send the result to the chat right away. Off: only you see it first",
+        default: true
+    },
     autoCopy: {
         type: OptionType.BOOLEAN,
-        description: "Copy the result to your clipboard automatically",
+        description: "When not sending automatically, copy the result to your clipboard",
         default: true
     }
 });
@@ -123,6 +131,10 @@ async function run(channelId: string, shown: string, prompt: string, system: str
     }
 
     const text = fit(result.text);
+    if (settings.store.autoSend) {
+        sendMessage(channelId, { content: text });
+        return;
+    }
     let copied = false;
     if (settings.store.autoCopy) {
         try { await copyToClipboard(text); copied = true; } catch { }
@@ -138,7 +150,7 @@ async function run(channelId: string, shown: string, prompt: string, system: str
 
 export default definePlugin({
     name: "QuickChat",
-    description: "Adds local /ask, /style, /fix and /emojify commands. Gemini's result is shown only to you, so you can copy it and send it yourself.",
+    description: "Adds /ask, /style, /fix and /emojify commands powered by Google Gemini. The result is sent to the chat (or shown only to you if Send automatically is off).",
     authors: [{ name: "YogurtEffect", id: 0n }],
     dependencies: ["CommandsAPI"],
     settings,
@@ -146,7 +158,7 @@ export default definePlugin({
     commands: [
         {
             name: "ask",
-            description: "Ask Gemini something. Only you see the answer.",
+            description: "Ask Gemini something.",
             inputType: ApplicationCommandInputType.BUILT_IN,
             options: [
                 {
@@ -170,7 +182,7 @@ export default definePlugin({
         },
         {
             name: "style",
-            description: "Rewrite your message in a style. Only you see it; it's copied.",
+            description: "Rewrite your message in a style.",
             inputType: ApplicationCommandInputType.BUILT_IN,
             options: [
                 {
@@ -189,7 +201,7 @@ export default definePlugin({
                 await run(ctx.channel.id, `${quote(text)}\n-# → ${style}`, text, stylePrompt(style), false);
             }
         },
-        simpleCommand("fix", "Fix spelling and grammar. Only you see it; it's copied.", "fixed", FIX_PROMPT),
-        simpleCommand("emojify", "Add emojis to your message. Only you see it; it's copied.", "emojified", EMOJIFY_PROMPT)
+        simpleCommand("fix", "Fix the spelling and grammar of your message.", "fixed", FIX_PROMPT),
+        simpleCommand("emojify", "Add emojis to your message.", "emojified", EMOJIFY_PROMPT)
     ]
 });

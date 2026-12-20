@@ -61,8 +61,9 @@ export default function Settings() {
                 placeholderTextColor="#777"
             />
 
+            {toggle("autoSend", "Send automatically", "Send the result to the chat right away. Off: only you see it first")}
             {toggle("shortAnswers", "Short answers", "Ask for brief, chat-friendly replies")}
-            {toggle("autoCopy", "Auto-copy answer", "Copy the answer to your clipboard")}
+            {toggle("autoCopy", "Auto-copy answer", "When not sending automatically, copy the answer")}
             {toggle("googleSearch", "Google Search", "May not be in the free tier; falls back automatically")}
         </ScrollView>
     );
