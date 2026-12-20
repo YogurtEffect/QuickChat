@@ -165,15 +165,15 @@ const translateCommand = {
         },
         {
             name: "to", displayName: "to",
-            description: "Language, e.g. Swedish, Spanish (default from settings)", displayDescription: "Language, e.g. Swedish, Spanish (default from settings)",
-            type: 3, required: false,
+            description: "Language, e.g. Swedish, Spanish", displayDescription: "Language, e.g. Swedish, Spanish",
+            type: 3, required: true,
         },
     ],
     applicationId: "-1", inputType: 1, type: 1,
     execute: async (args: any[], ctx: any) => {
         const text = opt(args, "text");
-        if (!text) return null;
-        const lang = opt(args, "to") || String(cfg("translateTo") || "English").trim();
+        const lang = opt(args, "to");
+        if (!text || !lang) return null;
         return run(ctx, `${quote(text)}\n-# → ${lang}`, text, translatePrompt(lang), false);
     },
 };
