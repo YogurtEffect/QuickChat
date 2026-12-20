@@ -122,7 +122,16 @@ function showLocal(channelId: string, content: string) {
 async function sendToChat(channelId: string, content: string) {
     const actions: any = findByProps("sendMessage", "receiveMessage");
     if (!actions?.sendMessage) throw new Error("Discord's send function wasn't found");
-    await withTimeout(Promise.resolve(actions.sendMessage(channelId, { content, tts: false, invalidEmojis: [], validNonShortcutEmojis: [] })), 15000, "Sending");
+    // Discord mobile reads options.nonce (4th argument), so it must be passed: a fresh snowflake-style ID.
+    let nonce: string;
+    try { nonce = String((BigInt(Date.now() - 1420070400000) << BigInt(22)) + BigInt(Math.floor(Math.random() * 4194304))); }
+    catch { nonce = String(Date.now()); }
+    await withTimeout(Promise.resolve(actions.sendMessage(
+        channelId,
+        { content, tts: false, invalidEmojis: [], validNonShortcutEmojis: [] },
+        undefined,
+        { nonce },
+    )), 15000, "Sending");
 }
 
 // Shared flow: check key, call Gemini, then send the result (or show it only to you)
