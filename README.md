@@ -10,13 +10,13 @@ Small Discord commands powered by Google Gemini, on **phone** and **PC**:
 
 The result is shown **only to you** ("Only you can see this") and copied to your clipboard. You paste it into chat yourself.
 
-## Step 1: Get a free Gemini API key (needed for both)
+## Step 1: Get a free Gemini API key
 
 1. Go to [aistudio.google.com](https://aistudio.google.com) and sign in with any Google account.
 2. Click **Get API key**, then create a key.
 3. Copy the key. It starts with `AIza`. Keep it private.
 
-It's free and needs no credit card. One key works on phone and PC.
+All commands use Gemini, so every command needs this key. It's free, needs no credit card, and the same key works on both phone and PC.
 
 ## Step 2a: Install on phone
 
