@@ -69,7 +69,8 @@ If you hit the free daily limit, the plugin says so. Limits reset daily.
 ## Updating
 
 - **Phone:** in QuickChat's plugin page tap **Check for updates**, then turn the plugin off and on (or restart Discord).
-- **PC:** copy the new `pc/quickChat` over the old one and run the build again. Then:
+- **PC (easy):** use the update script from QuickCheck's repo: download [`update-pc-plugins.bat`](https://github.com/YogurtEffect/QuickCheck/blob/main/pc/update-pc-plugins.bat) and [`update-pc-plugins.ps1`](https://github.com/YogurtEffect/QuickCheck/blob/main/pc/update-pc-plugins.ps1) into the same folder and double-click the `.bat`. It updates QuickChat (and QuickCheck), backs up your current versions, rebuilds Equicord, and tells you whether to press **Ctrl+R** or fully restart.
+- **PC (by hand):** copy the new `pc/quickChat` over the old one and run the build again. Then:
   - If `native.ts` changed (or you're not sure), fully restart the app (tray icon → Quit, then open it again).
   - Otherwise, just click on Discord and press **Ctrl+R**.
 
