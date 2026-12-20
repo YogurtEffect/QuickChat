@@ -11,6 +11,7 @@ const defaults: Record<string, any> = {
     shortAnswers: true,
     googleSearch: false,
     autoCopy: true,
+    translateTo: "English",
 };
 
 export const cfg = (k: string): any => vendetta.plugin.storage[k] ?? defaults[k];

@@ -1,8 +1,11 @@
-# QuickAsk
+# QuickChat
 
-A tiny `/ask` command for Discord, on **phone** and **PC**.
+Two small Discord commands, on **phone** and **PC**:
 
-Type `/ask`, write your question, and Google Gemini answers. The answer is shown **only to you** ("Only you can see this") and copied to your clipboard. You paste it into chat yourself.
+- **`/ask`**: ask Google Gemini anything.
+- **`/translate`**: translate your text into another language.
+
+The result is shown **only to you** ("Only you can see this") and copied to your clipboard. You paste it into chat yourself.
 
 ## Step 1: Get a free Gemini API key (needed for both)
 
@@ -20,11 +23,11 @@ Works with Discord mods in the Vendetta family (Distra, Kettu, Revenge, ...).
 2. Tap **+** (add plugin).
 3. Paste this link and confirm:
    ```
-   https://raw.githubusercontent.com/YogurtEffect/QuickAsk/main/dist/QuickAsk/
+   https://raw.githubusercontent.com/YogurtEffect/QuickChat/main/dist/QuickChat/
    ```
-4. Make sure **QuickAsk** is switched on in the plugin list.
-5. Open QuickAsk's settings (gear icon) and paste your API key into **Gemini API key**.
-6. Try it in any chat: type `/ask`, fill in `prompt`, send.
+4. Make sure **QuickChat** is switched on in the plugin list.
+5. Open QuickChat's settings (gear icon) and paste your API key into **Gemini API key**.
+6. Try it in any chat: type `/ask` or `/translate`, fill in the fields, send.
 
 ## Step 2b: Install on PC (Equicord / Equibop)
 
@@ -36,7 +39,7 @@ The PC version is a custom plugin, so Equicord must be built from source. You ne
    cd Equicord
    pnpm install
    ```
-2. **Add QuickAsk:** copy the `pc/quickAsk` folder from this repo into `Equicord/src/userplugins/`. You should end up with `Equicord/src/userplugins/quickAsk/index.ts`.
+2. **Add QuickChat:** copy the `pc/quickChat` folder from this repo into `Equicord/src/userplugins/`. You should end up with `Equicord/src/userplugins/quickChat/index.ts`.
 3. **Build:**
    ```
    pnpm build
@@ -45,35 +48,36 @@ The PC version is a custom plugin, so Equicord must be built from source. You ne
 4. **Tell your app to use the build:**
    - **Equibop:** open Equibop settings, set **Equicord Location** to the `Equicord/dist` folder, then fully quit Equibop (tray icon → Quit) and open it again.
    - **Regular Discord:** run `pnpm inject` and restart Discord.
-5. In Discord go to **Settings → Equicord → Plugins**, search for **QuickAsk** and enable it.
-6. Open QuickAsk's settings and paste your API key.
+5. In Discord go to **Settings → Equicord → Plugins**, search for **QuickChat** and enable it.
+6. Open QuickChat's settings and paste your API key.
 7. **Turn off MoreCommands.** It has its own `/ask` and the two conflict.
-8. Try it: type `/ask`, fill in `prompt`, send.
+8. Try it: type `/ask` or `/translate`, fill in the fields, send.
 
 ## Usage
 
-In any chat type `/ask`, fill in the `prompt` field and send. Only you see the answer, and it's already copied. Paste it wherever you want.
+- **`/ask prompt:<question>`**: Gemini answers briefly. Turn off **Short answers** in settings for longer replies.
+- **`/translate text:<message> to:<language>`**: translates your message. `to` is optional; leave it out to use the **Default translation language** from settings (English unless you change it). Only the translation is copied, ready to paste.
 
 If you hit the free daily limit, the plugin says so. Limits reset daily.
 
 ## Updating
 
-- **Phone:** remove the plugin and add the link again.
-- **PC:** copy the new `pc/quickAsk` over the old one, run the build again, and fully restart the app.
+- **Phone:** in QuickChat's plugin page tap **Check for updates**, then turn the plugin off and on (or restart Discord).
+- **PC:** copy the new `pc/quickChat` over the old one, run the build again, and fully restart the app (tray icon → Quit).
 
 ## Safe by design
 
-- Never posts anything to the channel. You send the answer yourself.
-- Only your own prompt goes to Gemini. Other people's messages are never read or sent.
+- Never posts anything to the channel. You send the result yourself.
+- Only the text you type goes to Gemini. Other people's messages are never read or sent.
 - Your API key stays on your device and is never in this repo.
 
 ## For developers
 
-Phone plugin source is in `plugins/QuickAsk`. To rebuild it:
+Phone plugin source is in `plugins/QuickChat`. To rebuild it:
 
 ```
 npm install
 npm run build
 ```
 
-Output goes to `dist/QuickAsk/`. Commit it after building so the install link stays up to date.
+Output goes to `dist/QuickChat/`. Commit it after building so the install link stays up to date.

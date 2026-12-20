@@ -1,5 +1,5 @@
 /*
- * QuickAsk - local /ask command for Equicord (Google Gemini)
+ * QuickChat - Gemini helper for /ask and /translate (Equicord main process)
  * Runs in the main process so the request is not blocked by Discord's page rules.
  */
 

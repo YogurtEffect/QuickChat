@@ -61,6 +61,19 @@ export default function Settings() {
                 placeholderTextColor="#777"
             />
 
+            <Text style={{ color: "#fff", fontSize: 16 }}>Default translation language</Text>
+            <Text style={{ color: "#aaa", fontSize: 12, marginBottom: 6 }}>
+                Used by /translate when you don't pick one (e.g. English, Swedish).
+            </Text>
+            <TextInput
+                style={input}
+                value={cfg("translateTo")}
+                onChangeText={(v: string) => set("translateTo", v)}
+                autoCorrect={false}
+                placeholder="English"
+                placeholderTextColor="#777"
+            />
+
             {toggle("shortAnswers", "Short answers", "Ask for brief, chat-friendly replies")}
             {toggle("autoCopy", "Auto-copy answer", "Copy the answer to your clipboard")}
             {toggle("googleSearch", "Google Search", "May not be in the free tier; falls back automatically")}
