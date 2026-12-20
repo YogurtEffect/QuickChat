@@ -139,7 +139,7 @@ async function run(channelId: string, shown: string, prompt: string, system: str
 export default definePlugin({
     name: "QuickChat",
     description: "Adds local /ask, /style, /fix and /emojify commands. Gemini's result is shown only to you, so you can copy it and send it yourself.",
-    authors: [{ name: "you", id: 0n }],
+    authors: [{ name: "YogurtEffect", id: 0n }],
     dependencies: ["CommandsAPI"],
     settings,
 

@@ -1,5 +1,5 @@
 /*
- * QuickChat - Gemini helper for /ask and /translate (Equicord main process)
+ * QuickChat - Gemini helper for /ask, /style, /fix and /emojify (Equicord main process)
  * Runs in the main process so the request is not blocked by Discord's page rules.
  */
 
