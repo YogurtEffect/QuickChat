@@ -69,7 +69,9 @@ If you hit the free daily limit, the plugin says so. Limits reset daily.
 ## Updating
 
 - **Phone:** in QuickChat's plugin page tap **Check for updates**, then turn the plugin off and on (or restart Discord).
-- **PC:** copy the new `pc/quickChat` over the old one, run the build again, and fully restart the app (tray icon → Quit).
+- **PC:** copy the new `pc/quickChat` over the old one and run the build again. Then:
+  - If `native.ts` changed (or you're not sure), fully restart the app (tray icon → Quit, then open it again).
+  - Otherwise, just click on Discord and press **Ctrl+R**.
 
 ## Safe by design
 
@@ -87,3 +89,7 @@ npm run build
 ```
 
 Output goes to `dist/QuickChat/`. Commit it after building so the install link stays up to date.
+
+PC plugin source is in `pc/quickChat` (a copy of the live plugin in `Equicord/src/userplugins/quickChat`; keep them the same). `native.ts` runs in the app's main process, so changes to it only load after a full restart; changes to `index.ts` only need Ctrl+R.
+
+See also [QuickCheck](https://github.com/YogurtEffect/QuickCheck): no-key safety checks (`/invite`, `/link`, `/userage`) and a Copy Text fix for AutoMod messages.
