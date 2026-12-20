@@ -61,6 +61,19 @@ export default function Settings() {
                 placeholderTextColor="#777"
             />
 
+            <Text style={{ color: "#fff", fontSize: 16 }}>Translate messages into</Text>
+            <Text style={{ color: "#aaa", fontSize: 12, marginBottom: 6 }}>
+                For the long-press Translate button (e.g. English, Swedish).
+            </Text>
+            <TextInput
+                style={input}
+                value={cfg("translateMessagesTo")}
+                onChangeText={(v: string) => set("translateMessagesTo", v)}
+                autoCorrect={false}
+                placeholder="English"
+                placeholderTextColor="#777"
+            />
+
             {toggle("autoSend", "Send automatically", "Send the result to the chat right away. Off: only you see it first")}
             {toggle("shortAnswers", "Short answers", "Ask for brief, chat-friendly replies")}
             {toggle("autoCopy", "Auto-copy answer", "When not sending automatically, copy the answer")}

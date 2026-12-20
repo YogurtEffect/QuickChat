@@ -59,6 +59,7 @@ The PC version is a custom plugin, so Equicord must be built from source. You ne
 ## Usage
 
 - **`/ask prompt:<question>`**: Gemini is set to give **short answers** by default: usually 1-3 casual sentences in plain text, ready to paste into chat. For longer, more detailed replies, turn off **Short answers** in QuickChat's settings. (This only affects `/ask`; the other commands just return your rewritten text.)
+- **Translate button** (phone only): long-press anyone's message and tap **Translate**. The translation appears right under the message, on your screen only (nothing is edited or sent). Tap **Remove Translation** in the same menu to hide it. Set the language under **Translate messages into** in settings (English by default). It uses Google Translate's free service, not Gemini, so it needs no API key.
 - **`/translate text:<message> to:<language>`** (phone only): translates your message. Type the language (e.g. `spanish`). Only the translation is sent (or copied, with Send automatically off).
 - **`/style style:<style> text:<message>`**: choose a style (Funny, Polite, Shorter, Formal, Casual, Flirty, Sarcastic, Dramatic, Wholesome, Gen Z slang, Pirate, Shakespeare), then type your message. On PC you pick from a list; on phone you type the style, and any style works (e.g. "like a cowboy").
 - **`/fix text:<message>`**: fixes spelling, grammar and punctuation, keeping your tone.
@@ -77,7 +78,7 @@ If you hit the free daily limit, the plugin says so. Limits reset daily.
 ## Safe by design
 
 - Sends **one** message, only when you run a command yourself. Nothing is ever sent on its own, so it isn't a self-bot. With **Send automatically** off, nothing is posted at all: you send the result yourself.
-- Only the text you type goes to Gemini. Other people's messages are never read or sent.
+- Only the text you type goes to Gemini. The **Translate** button sends just the one message you long-pressed to Google Translate, and only when you tap it.
 - Your API key stays on your device and is never in this repo.
 
 ## For developers

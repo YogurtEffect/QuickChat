@@ -3,9 +3,11 @@
 // sent to the chat as your message, once per command you run (like Discord's own /shrug).
 // With it off, the result is shown only to you and copied, so you can send it yourself.
 // Errors are always shown only to you.
+// Long-press a message -> Translate: shows a translation under it on your screen only (Google Translate, see translateButton.ts).
 
 import Settings from "./Settings";
 import { cfg, DEFAULT_MODEL } from "./config";
+import { patchTranslateButton } from "./translateButton";
 
 // Distra APIs are read straight from the `vendetta` object each time they are
 // used, like the Commands plugin. Going through the bundler's import wrapper
@@ -264,6 +266,12 @@ const onLoad = () => {
         } catch (e: any) {
             try { showToast(`QuickChat: could not add /${cmd.name}: ` + String(e?.message ?? e)); } catch { }
         }
+    }
+    try {
+        unregisters.push(patchTranslateButton(unregisters));
+        added.push("+ Translate button");
+    } catch (e: any) {
+        try { showToast("QuickChat: could not add the Translate button: " + String(e?.message ?? e)); } catch { }
     }
     if (added.length) try { showToast(`QuickChat loaded: ${added.join(" ")} ready`); } catch { }
 };
