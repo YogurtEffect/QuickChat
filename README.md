@@ -59,6 +59,11 @@ The PC version is a custom plugin, so Equicord must be built from source. You ne
 ## Usage
 
 - **`/ask prompt:<question>`**: Gemini is set to give **short answers** by default: usually 1-3 casual sentences in plain text, ready to paste into chat. For longer, more detailed replies, turn off **Short answers** in QuickChat's settings. (This only affects `/ask`; the other commands just return your rewritten text.)
+- **Timestamps** (phone only): Discord timestamps show a time in everyone's own timezone. Dates are day/month.
+  - **In any message:** put a time in curly braces, e.g. `see you {1/1 4pm}`. When you send it, it becomes date + time + countdown (`01/01/2027 16:00 (in 5 hours)`). Add a format letter for just that format: `{friday 8pm R}` → `in 3 days`.
+  - **Formats:** `t` 16:00 · `T` 16:00:00 · `d` 01/01/2027 · `D` 1 January 2027 · `f` 1 January 2027 16:00 · `F` Friday, 1 January 2027 16:00 · `R` in 5 hours.
+  - **Times it understands:** `4pm`, `16:30`, `noon`, `tomorrow 18:00`, `friday 8pm`, `1/1 4pm`, `24/12/2026 18:00`, `in 2h 30m`, `in 3 days`, `now`. Braces that aren't a time are left alone, and nothing inside `code` is changed. Turn it off with **Convert {times} in messages** in settings.
+  - **`/timestamp time:friday 8pm`** opens a menu with every format and a preview; tap one to copy its code. `/timestamp time:help` shows the cheat sheet.
 - **Saved phrases** (phone only): save messages you send often and send them with one command.
   - `/savephrase name:welcome text:Welcome to the server!` saves it. Type `
 ` in the text for a new line. Saving with the same name replaces it.

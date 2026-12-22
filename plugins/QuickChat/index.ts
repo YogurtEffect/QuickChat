@@ -8,6 +8,7 @@
 import Settings from "./Settings";
 import { cfg, DEFAULT_MODEL } from "./config";
 import { patchTranslateButton } from "./translateButton";
+import { CHEAT_SHEET, defaultCode, code, FORMATS, FORMAT_NAMES, parseWhen, patchSendConversion, preview, showFormatPopup } from "./timestamp";
 
 // Distra APIs are read straight from the `vendetta` object each time they are
 // used, like the Commands plugin. Going through the bundler's import wrapper
@@ -337,13 +338,30 @@ const deletePhraseCommand = phraseCmd("deletephrase", "Delete one of your saved 
     return showLocal(ctx.channel.id, `Deleted phrase **${found}**.`);
 });
 
+// ---------- /timestamp ----------
+const timestampCommand = phraseCmd("timestamp", "Make a Discord timestamp. Type help for examples.", [
+    textOption("time", "e.g. 1/1 4pm, friday 8pm, in 2h (or help)"),
+], (args, ctx) => {
+    const input = opt(args, "time");
+    if (/^(help|\?)$/i.test(input)) return showLocal(ctx.channel.id, CHEAT_SHEET);
+    const r = parseWhen(input);
+    if (!r) return showLocal(ctx.channel.id, `QuickChat: couldn't understand "${input}" as a time.\n\n${CHEAT_SHEET}`);
+    try { if (showFormatPopup(r.date)) return null; } catch { }
+    // No popup on this Discord version: list the codes instead and copy the default one.
+    const lines = [`**${preview(r.date, "F")}** — copy a code below into your message:`,
+        `Date + time + countdown: \`${defaultCode(r.date)}\``,
+        ...FORMATS.map(f => `${FORMAT_NAMES[f]} (${preview(r.date, f)}): \`${code(r.date, f)}\``)];
+    try { setClipboard(defaultCode(r.date)); lines.push("", "-# Copied date + time + countdown"); } catch { }
+    return showLocal(ctx.channel.id, lines.join("\n"));
+});
+
 let unregisters: (() => void)[] = [];
 
 const onLoad = () => {
     const added: string[] = [];
     // Each command separately, so one failing never takes the other down
     for (const cmd of [askCommand, translateCommand, styleCommand, fixCommand, emojifyCommand,
-        savePhraseCommand, phraseCommand, phrasesCommand, deletePhraseCommand]) {
+        savePhraseCommand, phraseCommand, phrasesCommand, deletePhraseCommand, timestampCommand]) {
         try {
             unregisters.push(registerCommand(cmd));
             added.push("/" + cmd.name);
@@ -356,6 +374,12 @@ const onLoad = () => {
         added.push("+ Translate button");
     } catch (e: any) {
         try { showToast("QuickChat: could not add the Translate button: " + String(e?.message ?? e)); } catch { }
+    }
+    try {
+        unregisters.push(patchSendConversion());
+        added.push("+ {time} conversion");
+    } catch (e: any) {
+        try { showToast("QuickChat: could not add {time} conversion: " + String(e?.message ?? e)); } catch { }
     }
     if (added.length) try { showToast(`QuickChat loaded: ${added.join(" ")} ready`); } catch { }
 };
