@@ -124,11 +124,23 @@ function showLocal(channelId: string, content: string) {
 
 // Send the result to the chat as your message (one message, because you ran the command).
 // Sent exactly the way the Commands plugin's /useless does (kmmiio99o/vd-plugins), which works on Distra:
-// findByProps("sendMessage") with ONLY that prop, { content }, undefined, { nonce: Date.now() }.
+// findByProps("sendMessage") with ONLY that prop, { content }, undefined, { nonce }.
+// The nonce is a snowflake made from the current time, like Discord's own app makes it
+// (/useless used a plain Date.now(), which is a different, shorter format).
+function makeNonce(): string {
+    try {
+        const s: any = findByProps("fromTimestamp", "extractTimestamp");
+        const id = s?.fromTimestamp?.(Date.now());
+        if (id && /^\d{17,20}$/.test(String(id))) return String(id);
+    } catch { }
+    try { return String(BigInt(Date.now() - 1420070400000) << BigInt(22)); } catch { }
+    return Date.now().toString();
+}
+
 async function sendToChat(channelId: string, content: string) {
     const actions: any = findByProps("sendMessage");
     if (!actions?.sendMessage) throw new Error("Discord's send function wasn't found");
-    const sent = actions.sendMessage(channelId, { content }, void 0, { nonce: Date.now().toString() });
+    const sent = actions.sendMessage(channelId, { content }, void 0, { nonce: makeNonce() });
     // Don't wait for it (like /useless), but still report a later failure.
     Promise.resolve(sent).catch((e: any) => {
         try { showToast("QuickChat: couldn't send: " + String(e?.message ?? e)); } catch { }
