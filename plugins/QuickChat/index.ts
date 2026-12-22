@@ -1,4 +1,5 @@
-// QuickChat - local /ask, /translate, /style, /fix and /emojify commands for Vendetta-family mods (Distra, Kettu, Revenge...)
+// QuickChat for Vendetta-family mods (Distra, Kettu, Revenge...): AI commands (/ask /fix /style /emojify /translate),
+// saved phrases, timestamps (timestamp.ts), long-press Translate (translateButton.ts), /quickchat help (help.ts).
 // Sends ONLY the text you type to Google Gemini. With "Send automatically" on (default), the result is
 // sent to the chat as your message, once per command you run (like Discord's own /shrug).
 // With it off, the result is shown only to you and copied, so you can send it yourself.
@@ -8,6 +9,7 @@
 import Settings from "./Settings";
 import { cfg, DEFAULT_MODEL } from "./config";
 import { patchTranslateButton } from "./translateButton";
+import { HELP_MARKDOWN } from "./help";
 import { CHEAT_SHEET, defaultCode, code, FORMATS, FORMAT_NAMES, parseWhen, patchSendConversion, preview, showFormatPopup } from "./timestamp";
 
 // Distra APIs are read straight from the `vendetta` object each time they are
@@ -355,13 +357,17 @@ const timestampCommand = phraseCmd("timestamp", "Make a Discord timestamp. Type 
     return showLocal(ctx.channel.id, lines.join("\n"));
 });
 
+// ---------- /quickchat: list everything ----------
+const helpCommand = phraseCmd("quickchat", "List every QuickChat command. Only you see it.", [],
+    (args, ctx) => showLocal(ctx.channel.id, HELP_MARKDOWN));
+
 let unregisters: (() => void)[] = [];
 
 const onLoad = () => {
     const added: string[] = [];
     // Each command separately, so one failing never takes the other down
     for (const cmd of [askCommand, translateCommand, styleCommand, fixCommand, emojifyCommand,
-        savePhraseCommand, phraseCommand, phrasesCommand, deletePhraseCommand, timestampCommand]) {
+        savePhraseCommand, phraseCommand, phrasesCommand, deletePhraseCommand, timestampCommand, helpCommand]) {
         try {
             unregisters.push(registerCommand(cmd));
             added.push("/" + cmd.name);

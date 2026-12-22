@@ -1,4 +1,5 @@
 import { cfg } from "./config";
+import { HELP_SECTIONS } from "./help";
 
 declare const vendetta: any;
 
@@ -36,6 +37,20 @@ export default function Settings() {
 
     return (
         <ScrollView style={{ flex: 1, padding: 16 }}>
+            <Text style={{ color: "#fff", fontSize: 18, fontWeight: "bold", marginBottom: 8 }}>Commands</Text>
+            {HELP_SECTIONS.map(([title, items]) => (
+                <View key={title} style={{ marginBottom: 10 }}>
+                    <Text style={{ color: "#fff", fontSize: 14, fontWeight: "bold" }}>{title}</Text>
+                    {items.map(([what, desc]) => (
+                        <Text key={what} style={{ color: "#aaa", fontSize: 13 }}>
+                            <Text style={{ color: "#ddd", fontFamily: "monospace" }}>{what}</Text>  {desc}
+                        </Text>
+                    ))}
+                </View>
+            ))}
+            <View style={{ height: 1, backgroundColor: "#444", marginVertical: 12 }} />
+
+            <Text style={{ color: "#fff", fontSize: 18, fontWeight: "bold", marginBottom: 8 }}>Settings</Text>
             <Text style={{ color: "#fff", fontSize: 16 }}>Gemini API key</Text>
             <Text style={{ color: "#aaa", fontSize: 12, marginBottom: 6 }}>
                 Free at aistudio.google.com. Stored only on this device.

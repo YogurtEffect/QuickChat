@@ -1,8 +1,8 @@
 {
   "name": "QuickChat",
-  "description": "/ask, /translate, /style, /fix and /emojify with Google Gemini. Results are sent to the chat (or only shown to you, if Send automatically is off).",
+  "description": "AI writing (/ask /fix /style /emojify /translate), long-press Translate, {time} timestamps + /timestamp, saved phrases (/phrase). Type /quickchat or open settings for the full list.",
   "authors": [{ "name": "YogurtEffect", "id": "0" }],
   "main": "index.ts",
   "vendetta": { "icon": "ic_application_command_24px" },
-  "version": "1.4.0"
+  "version": "1.5.0"
 }
