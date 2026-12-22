@@ -82,6 +82,17 @@ function findRowList(node: any, depth = 0): any[] | null {
     return findRowList(node.props?.children, depth + 1);
 }
 
+// Every list of menu rows (the menu is split into blocks).
+function findAllRowLists(node: any, out: any[][] = [], depth = 0): any[][] {
+    if (!node || depth > 40 || typeof node !== "object") return out;
+    if (Array.isArray(node)) {
+        if (node.some(isRow)) out.push(node);
+        else for (const c of node) findAllRowLists(c, out, depth + 1);
+        return out;
+    }
+    return findAllRowLists(node.props?.children, out, depth + 1);
+}
+
 function iconProps(template: any, names: string[]) {
     let id: any;
     try {
@@ -128,7 +139,7 @@ export function patchTranslateButton(unregisters: (() => void)[]): () => void {
                 const tp = template.props ?? {};
                 const idProps = Object.keys(tp).filter(p => /^(id|key|testID|nativeID|accessibilityIdentifier|identifier|actionKey)$/i.test(p)
                     && (typeof tp[p] === "string" || typeof tp[p] === "number"));
-                rows.unshift(React.cloneElement(template, {
+                const translateRow = React.cloneElement(template, {
                     ...Object.fromEntries(idProps.map(p => [p, `quickchat-translate-${p}`])),
                     ...iconProps(template, TRANSLATE_ICONS),
                     key: "quickchat-translate",
@@ -137,7 +148,18 @@ export function patchTranslateButton(unregisters: (() => void)[]): () => void {
                         try { sheets.hideActionSheet(); } catch { }
                         if (translated) untranslate(message); else void translate(message);
                     },
-                }));
+                });
+                rows.unshift(translateRow);
+                // Swap places with Edit Message (on your own messages): Edit goes to the top,
+                // Translate takes Edit's old spot, even if that is in another block of the menu.
+                for (const list of findAllRowLists(res)) {
+                    const i = list.findIndex((r: any) => isRow(r) && /^edit message$/i.test(r.props.label.trim()));
+                    if (i < 0) continue;
+                    const edit = list[i];
+                    list[i] = translateRow;
+                    rows[0] = edit;
+                    break;
+                }
             }));
         });
     });

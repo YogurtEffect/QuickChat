@@ -59,7 +59,13 @@ The PC version is a custom plugin, so Equicord must be built from source. You ne
 ## Usage
 
 - **`/ask prompt:<question>`**: Gemini is set to give **short answers** by default: usually 1-3 casual sentences in plain text, ready to paste into chat. For longer, more detailed replies, turn off **Short answers** in QuickChat's settings. (This only affects `/ask`; the other commands just return your rewritten text.)
-- **Translate button** (phone only): long-press anyone's message and tap **Translate**. The translation appears right under the message, on your screen only (nothing is edited or sent). Tap **Remove Translation** in the same menu to hide it. Set the language under **Translate messages into** in settings (English by default). It uses Google Translate's free service, not Gemini, so it needs no API key.
+- **Saved phrases** (phone only): save messages you send often and send them with one command.
+  - `/savephrase name:welcome text:Welcome to the server!` saves it. Type `
+` in the text for a new line. Saving with the same name replaces it.
+  - `/phrase name:welcome` sends it to the chat as your message. The start of the name is enough (`name:wel`).
+  - `/phrases` lists your phrases (only you see it). `/deletephrase name:welcome` deletes one.
+  - Phrases are stored only on your phone.
+- **Translate button** (phone only): long-press anyone's message and tap **Translate** (on your own messages it sits where Edit Message usually is; Edit Message moves to the top). The translation appears right under the message, on your screen only (nothing is edited or sent). Tap **Remove Translation** in the same menu to hide it. Set the language under **Translate messages into** in settings (English by default). It uses Google Translate's free service, not Gemini, so it needs no API key.
 - **`/translate text:<message> to:<language>`** (phone only): translates your message. Type the language (e.g. `spanish`). Only the translation is sent (or copied, with Send automatically off).
 - **`/style style:<style> text:<message>`**: choose a style (Funny, Polite, Shorter, Formal, Casual, Flirty, Sarcastic, Dramatic, Wholesome, Gen Z slang, Pirate, Shakespeare), then type your message. On PC you pick from a list; on phone you type the style, and any style works (e.g. "like a cowboy").
 - **`/fix text:<message>`**: fixes spelling, grammar and punctuation, keeping your tone.

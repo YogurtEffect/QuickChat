@@ -254,12 +254,96 @@ const simpleCommand = (name: string, description: string, label: string, system:
 const fixCommand = simpleCommand("fix", "Fix the spelling and grammar of your message.", "fixed", FIX_PROMPT);
 const emojifyCommand = simpleCommand("emojify", "Add emojis to your message.", "emojified", EMOJIFY_PROMPT);
 
+// ---------- saved phrases ----------
+// /savephrase name text  ->  save (or replace) a phrase. Type \n in the text for a new line.
+// /phrase name           ->  send it to the chat as your message (start of the name is enough)
+// /phrases               ->  list them (only you see it)
+// /deletephrase name     ->  delete one
+// Stored only on this device, in the plugin's storage (written only when you save or delete).
+
+const getPhrases = (): Record<string, string> => {
+    const p = vendetta.plugin.storage.phrases;
+    return p && typeof p === "object" ? p : {};
+};
+const setPhrases = (p: Record<string, string>) => { vendetta.plugin.storage.phrases = { ...p }; };
+const phraseNames = () => Object.keys(getPhrases()).sort((a, b) => a.localeCompare(b));
+
+// Exact name first, then a unique name that starts with what was typed.
+function findPhrase(input: string): { name?: string; error?: string } {
+    const q = input.toLowerCase();
+    const names = phraseNames();
+    if (!names.length) return { error: "You have no saved phrases yet. Save one with /savephrase." };
+    const exact = names.find(n => n.toLowerCase() === q);
+    if (exact) return { name: exact };
+    const starts = names.filter(n => n.toLowerCase().startsWith(q));
+    if (starts.length === 1) return { name: starts[0] };
+    if (starts.length > 1) return { error: `"${input}" matches more than one phrase: ${starts.join(", ")}. Type more of the name.` };
+    return { error: `No phrase called "${input}". Your phrases: ${names.join(", ")}` };
+}
+
+const phraseCmd = (name: string, description: string, options: any[], execute: (args: any[], ctx: any) => any) => ({
+    name, displayName: name, description, displayDescription: description,
+    options, applicationId: "-1", inputType: 1, type: 1,
+    execute: async (args: any[], ctx: any) => {
+        try { return await execute(args, ctx); }
+        catch (e: any) { return showLocal(ctx.channel.id, "QuickChat: " + String(e?.message ?? e)); }
+    },
+});
+
+const savePhraseCommand = phraseCmd("savephrase", "Save a phrase to send later with /phrase. Type \n for a new line.", [
+    textOption("name", "A short name, e.g. welcome"),
+    textOption("text", "The message to save (\n = new line)"),
+], (args, ctx) => {
+    const name = opt(args, "name");
+    const text = opt(args, "text").replace(/\n/g, "\n");
+    if (!name || !text) return null;
+    const phrases = getPhrases();
+    const old = Object.keys(phrases).find(n => n.toLowerCase() === name.toLowerCase());
+    if (old) delete phrases[old];
+    phrases[name] = text;
+    setPhrases(phrases);
+    return showLocal(ctx.channel.id, `${old ? "Replaced" : "Saved"} phrase **${name}**. Send it with \`/phrase name:${name}\`\n${quote(text)}`);
+});
+
+const phraseCommand = phraseCmd("phrase", "Send one of your saved phrases.", [
+    textOption("name", "Its name (the start is enough). /phrases lists them"),
+], async (args, ctx) => {
+    const r = findPhrase(opt(args, "name"));
+    if (!r.name) return showLocal(ctx.channel.id, "QuickChat: " + r.error);
+    await sendToChat(ctx.channel.id, getPhrases()[r.name]);
+    return null;
+});
+
+const phrasesCommand = phraseCmd("phrases", "List your saved phrases. Only you see it.", [], (args, ctx) => {
+    const phrases = getPhrases();
+    const names = phraseNames();
+    if (!names.length) return showLocal(ctx.channel.id, "You have no saved phrases yet. Save one with `/savephrase name:welcome text:Welcome to the server!`");
+    const lines = names.map(n => {
+        const t = phrases[n].split("\n").join(" ");
+        return `• **${n}**: ${t.length > 80 ? t.slice(0, 80) + "…" : t}`;
+    });
+    return showLocal(ctx.channel.id, `**Your phrases** (send with /phrase):\n${lines.join("\n")}`);
+});
+
+const deletePhraseCommand = phraseCmd("deletephrase", "Delete one of your saved phrases.", [
+    textOption("name", "Its exact name"),
+], (args, ctx) => {
+    const name = opt(args, "name");
+    const phrases = getPhrases();
+    const found = Object.keys(phrases).find(n => n.toLowerCase() === name.toLowerCase());
+    if (!found) return showLocal(ctx.channel.id, `QuickChat: no phrase called "${name}". See /phrases.`);
+    delete phrases[found];
+    setPhrases(phrases);
+    return showLocal(ctx.channel.id, `Deleted phrase **${found}**.`);
+});
+
 let unregisters: (() => void)[] = [];
 
 const onLoad = () => {
     const added: string[] = [];
     // Each command separately, so one failing never takes the other down
-    for (const cmd of [askCommand, translateCommand, styleCommand, fixCommand, emojifyCommand]) {
+    for (const cmd of [askCommand, translateCommand, styleCommand, fixCommand, emojifyCommand,
+        savePhraseCommand, phraseCommand, phrasesCommand, deletePhraseCommand]) {
         try {
             unregisters.push(registerCommand(cmd));
             added.push("/" + cmd.name);
