@@ -119,15 +119,3 @@ export function convertBraces(content: string, now = new Date()): string {
             return r.format ? code(r.date, r.format) : defaultCode(r.date);
         })).join("");
 }
-
-export function patchSendConversion(): () => void {
-    const actions: any = vendetta.metro.findByProps("sendMessage");
-    if (!actions?.sendMessage) throw new Error("send function not found");
-    return vendetta.patcher.before("sendMessage", actions, (args: any[]) => {
-        try {
-            if (cfg("convertTimes") === false) return;
-            const msg = args?.[1];
-            if (msg && typeof msg.content === "string") msg.content = convertBraces(msg.content);
-        } catch { }
-    });
-}

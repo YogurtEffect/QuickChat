@@ -18,6 +18,10 @@ export const HELP_SECTIONS: [string, [string, string][]][] = [
         ["Formats", "t 16:00 · T 16:00:00 · d 01/01 · D 1 January · f date+time · F with weekday · R in 5 hours"],
         ["Times", "4pm · 16:30 · noon · tonight · tomorrow 18:00 · friday 8pm · 1/1 4pm · in 2h 30m"],
     ]],
+    ["Shortcuts in messages", [
+        ["{p:welcome}", "puts your saved phrase in the message"],
+        ["{spanish:see you}", "translates that part before sending (full language name)"],
+    ]],
     ["Saved phrases", [
         ["/savephrase name: text:", "save a message (\\n = new line)"],
         ["/phrase name:", "send it"],

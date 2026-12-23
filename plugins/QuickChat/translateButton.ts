@@ -4,32 +4,15 @@
 // Only the one message you tapped is sent to Google, and only when you tap the button.
 
 import { cfg } from "./config";
+import { googleTranslate, langCode } from "./languages";
 
 declare const vendetta: any;
 const showToast = (msg: string) => { try { vendetta.ui.toasts.showToast(msg); } catch { } };
 
-const LANG_CODES: Record<string, string> = {
-    english: "en", swedish: "sv", spanish: "es", french: "fr", german: "de", italian: "it",
-    portuguese: "pt", dutch: "nl", polish: "pl", finnish: "fi", norwegian: "no", danish: "da",
-    russian: "ru", ukrainian: "uk", turkish: "tr", arabic: "ar", hindi: "hi", japanese: "ja",
-    korean: "ko", chinese: "zh-CN", greek: "el", czech: "cs", hungarian: "hu", romanian: "ro",
-    thai: "th", vietnamese: "vi", indonesian: "id", hebrew: "iw", persian: "fa",
-};
 const targetLang = () => {
     const v = String(cfg("translateMessagesTo") || "English").trim();
-    return LANG_CODES[v.toLowerCase()] ?? v;
+    return langCode(v) ?? v;
 };
-
-async function googleTranslate(text: string, to: string): Promise<{ text: string; from: string }> {
-    const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t"
-        + `&tl=${encodeURIComponent(to)}&q=${encodeURIComponent(text)}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`Google Translate returned HTTP ${res.status}`);
-    const json: any = await res.json();
-    const out = (json?.[0] ?? []).map((p: any) => p?.[0] ?? "").join("").trim();
-    if (!out) throw new Error("Google Translate returned nothing");
-    return { text: out, from: String(json?.[2] ?? "?") };
-}
 
 // message id -> original content, so the translation can be removed again
 const originals = new Map<string, string>();

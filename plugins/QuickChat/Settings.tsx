@@ -89,7 +89,7 @@ export default function Settings() {
                 placeholderTextColor="#777"
             />
 
-            {toggle("convertTimes", "Convert {times} in messages", "e.g. {1/1 4pm} or {friday 8pm R} becomes a Discord timestamp when you send")}
+            {toggle("convertTimes", "Convert {…} shortcuts in messages", "{1/1 4pm} timestamps, {p:welcome} phrases, {spanish:hello} translations, when you send")}
             {toggle("autoSend", "Send automatically", "Send the result to the chat right away. Off: only you see it first")}
             {toggle("shortAnswers", "Short answers", "Ask for brief, chat-friendly replies")}
             {toggle("autoCopy", "Auto-copy answer", "When not sending automatically, copy the answer")}

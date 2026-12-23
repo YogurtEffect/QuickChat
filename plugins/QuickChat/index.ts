@@ -10,7 +10,7 @@ import Settings from "./Settings";
 import { cfg, DEFAULT_MODEL } from "./config";
 import { patchTranslateButton } from "./translateButton";
 import { HELP_MARKDOWN } from "./help";
-import { patchSendConversion } from "./timestamp";
+import { patchSendShortcuts } from "./shortcuts";
 
 // Distra APIs are read straight from the `vendetta` object each time they are
 // used, like the Commands plugin. Going through the bundler's import wrapper
@@ -377,10 +377,10 @@ const onLoad = () => {
         try { showToast("QuickChat: could not add the Translate button: " + String(e?.message ?? e)); } catch { }
     }
     try {
-        unregisters.push(patchSendConversion());
-        added.push("+ {time} conversion");
+        unregisters.push(patchSendShortcuts());
+        added.push("+ {…} shortcuts");
     } catch (e: any) {
-        try { showToast("QuickChat: could not add {time} conversion: " + String(e?.message ?? e)); } catch { }
+        try { showToast("QuickChat: could not add {…} shortcuts: " + String(e?.message ?? e)); } catch { }
     }
     if (added.length) try { showToast(`QuickChat loaded: ${added.join(" ")} ready`); } catch { }
 };

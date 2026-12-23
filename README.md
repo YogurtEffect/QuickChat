@@ -13,6 +13,8 @@ Handy Discord tools for **phone** (Distra, Kettu, Revenge, ...) and **PC** (Equi
 | Translate your message | `/translate text:<message> to:<language>` | ✅ | – | ✅ |
 | Translate someone's message | Long-press it → **Translate** | ✅ | – | – |
 | Timestamps in messages | Write `{1/1 4pm}` in a message | ✅ | – | – |
+| Phrase in a message | Write `{p:welcome}` in a message | ✅ | – | – |
+| Translate part of a message | Write `{spanish:see you}` in a message | ✅ | – | – |
 | Saved phrases | `/savephrase`, `/phrase`, `/phrases`, `/deletephrase` | ✅ | – | – |
 | List all commands | `/quickchat` | ✅ | – | – |
 
@@ -101,6 +103,19 @@ Discord timestamps show a time in **everyone's own timezone and language**. Date
   - Turn it off with **Convert {times} in messages** in settings.
 - `/quickchat` shows the formats and times in Discord.
 
+### Shortcuts in messages (phone)
+Write these anywhere in a normal message. They're replaced when you send it. Anything else in braces, and anything inside `code`, is left alone.
+
+| You type | It becomes |
+|---|---|
+| `{1/1 4pm}` | a timestamp (see Timestamps above) |
+| `{p:welcome}` | your saved phrase "welcome" (the start of the name is enough) |
+| `{spanish:see you tomorrow}` | `nos vemos mañana` |
+
+- **Languages:** type the full name (`spanish`, `Japanese`, `simplified chinese`), a native name (`svenska`, `español`, `deutsch`) or a code (`es`). Uses Google Translate's free service.
+- Translating takes a second. If it fails, the message is **not sent**; it's copied instead so you can paste it and try again.
+- Turn all shortcuts off with **Convert {…} shortcuts in messages** in settings.
+
 ### Saved phrases (phone)
 Save messages you send often and send them with one command.
 
@@ -117,7 +132,7 @@ Phrases are stored only on your phone.
 | Gemini API key | Needed for the AI commands | – |
 | Model | Which Gemini model to use | `gemini-3.5-flash-lite` |
 | Translate messages into | Language for the Translate button | English |
-| Convert {times} in messages | Turns `{1/1 4pm}` into timestamps when you send | On |
+| Convert {…} shortcuts in messages | Timestamps, `{p:…}` phrases and `{language:…}` translations when you send | On |
 | Send automatically | Sends AI results to the chat; off = only you see them and they're copied | On |
 | Short answers | Short `/ask` replies | On |
 | Auto-copy answer | Copies results when they're not sent automatically | On |
@@ -135,12 +150,12 @@ Phrases are stored only on your phone.
 
 - **Nothing is sent on its own.** A message is only sent when you run a command (one message per command, like Discord's `/shrug`). No timers, auto-replies or auto-reactions.
 - **Self-bot worries:** Discord bans accounts that act automatically without the user (auto-replies, spam, scripts). QuickChat doesn't do that, but sending AI-written text through a modded app is a grey area, and client mods themselves are against Discord's rules. For zero ambiguity, turn off **Send automatically** so you send every message yourself.
-- **What goes where:** only the text you type into a command goes to Gemini. The Translate button sends only the message you long-pressed to Google Translate, and only when you tap it. Timestamps and saved phrases stay on your device.
+- **What goes where:** only the text you type into a command goes to Gemini. The Translate button sends only the message you long-pressed to Google Translate, and only when you tap it; `{language:…}` sends only the text inside those braces. Timestamps and saved phrases stay on your device.
 - **Your API key** stays on your device and is never in this repo.
 
 ## For developers
 
-Phone plugin source is in `plugins/QuickChat` (`index.ts` commands, `translateButton.ts`, `timestamp.ts`, `Settings.tsx`, `config.ts`). To rebuild it:
+Phone plugin source is in `plugins/QuickChat` (`index.ts` commands, `shortcuts.ts` {…} send hook, `timestamp.ts`, `languages.ts`, `translateButton.ts`, `help.ts`, `Settings.tsx`, `config.ts`). To rebuild it:
 
 ```
 npm install
