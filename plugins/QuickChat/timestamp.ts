@@ -1,20 +1,15 @@
 // Discord timestamps on phone:
 //   {1/1 4pm}  in a message you send   ->  <t:..:d> <t:..:t> (<t:..:R>)  (date + time + countdown)
 //   {1/1 4pm R}                         ->  just that format (t T d D f F R)
-//   /timestamp time:friday 8pm          ->  popup with every format + preview; tap one to copy its code
 // Dates are EU style: day/month. Times use the phone's own timezone; Discord then shows
 // the time in each reader's own timezone and language.
 
 import { cfg } from "./config";
 
 declare const vendetta: any;
-const showToast = (msg: string) => { try { vendetta.ui.toasts.showToast(msg); } catch { } };
 
 export const FORMATS = ["t", "T", "d", "D", "f", "F", "R"] as const;
 type Format = typeof FORMATS[number];
-export const FORMAT_NAMES: Record<Format, string> = {
-    t: "Short time", T: "Long time", d: "Short date", D: "Long date", f: "Date + time", F: "Full", R: "Relative",
-};
 
 // ---------- parsing ----------
 
@@ -112,46 +107,6 @@ const unix = (d: Date) => Math.floor(d.getTime() / 1000);
 export const code = (d: Date, f: Format) => `<t:${unix(d)}:${f}>`;
 export const defaultCode = (d: Date) => `${code(d, "d")} ${code(d, "t")} (${code(d, "R")})`;
 
-const pad = (n: number) => String(n).padStart(2, "0");
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-function relative(d: Date, now = new Date()) {
-    const diff = (d.getTime() - now.getTime()) / 1000, a = Math.abs(diff);
-    const [n, u] = a < 45 ? [0, ""] : a < 2700 ? [Math.round(a / 60), "minute"] : a < 79200 ? [Math.round(a / 3600), "hour"]
-        : a < 2160000 ? [Math.round(a / 86400), "day"] : a < 29808000 ? [Math.round(a / 2592000), "month"] : [Math.round(a / 31536000), "year"];
-    if (!u) return diff >= 0 ? "in a few seconds" : "a few seconds ago";
-    const t = `${n} ${u}${n === 1 ? "" : "s"}`;
-    return diff >= 0 ? `in ${t}` : `${t} ago`;
-}
-// Roughly how Discord shows each format (EU style; readers see their own language).
-export function preview(d: Date, f: Format | "default"): string {
-    const t = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    const dd = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
-    const D = `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-    switch (f) {
-        case "t": return t;
-        case "T": return `${t}:${pad(d.getSeconds())}`;
-        case "d": return dd;
-        case "D": return D;
-        case "f": return `${D} ${t}`;
-        case "F": return `${WEEKDAYS[d.getDay()][0].toUpperCase()}${WEEKDAYS[d.getDay()].slice(1)}, ${D} ${t}`;
-        case "R": return relative(d);
-        default: return `${dd} ${t} (${relative(d)})`;
-    }
-}
-
-export const CHEAT_SHEET = [
-    "**Timestamps** (dates are day/month)",
-    "**In a message:** put a time in curly braces and it becomes a timestamp when you send it:",
-    "`see you {1/1 4pm}` → date + time + countdown",
-    "`see you {1/1 4pm R}` → only that format",
-    "",
-    "**Formats:** `t` 16:00 · `T` 16:00:00 · `d` 01/01/2027 · `D` 1 January 2027 · `f` 1 January 2027 16:00 · `F` Friday, 1 January 2027 16:00 · `R` in 5 hours",
-    "**Times it understands:** `4pm` · `16:30` · `noon` · `tomorrow 18:00` · `friday 8pm` · `1/1 4pm` · `24/12/2026 18:00` · `in 2h 30m` · `in 3 days` · `now`",
-    "",
-    "**/timestamp time:friday 8pm** opens a menu with every format; tap one to copy its code.",
-    "Everyone sees the time in their own timezone and language.",
-].join("\n");
-
 // ---------- {…} conversion when sending ----------
 
 // Converts {…} that parse as a time; anything else in braces is left alone. Not inside `code`.
@@ -175,29 +130,4 @@ export function patchSendConversion(): () => void {
             if (msg && typeof msg.content === "string") msg.content = convertBraces(msg.content);
         } catch { }
     });
-}
-
-// ---------- popup ----------
-
-function copy(text: string, what: string) {
-    try { vendetta.metro.common.clipboard.setString(text); showToast(`Copied ${what}. Paste it into your message`); }
-    catch (e: any) { showToast("QuickChat: copy failed: " + String(e?.message ?? e)); }
-}
-
-// Opens the bottom menu. Returns false if this Discord version doesn't allow it.
-export function showFormatPopup(date: Date): boolean {
-    const sheets: any = vendetta.metro.findByProps("showSimpleActionSheet");
-    const hide = () => { try { vendetta.metro.findByProps("openLazy", "hideActionSheet")?.hideActionSheet?.(); } catch { } };
-    if (!sheets?.showSimpleActionSheet) return false;
-    // Built with .map, not a loop: on Hermes, loop variables in onPress all end up as the last one.
-    const rows = (["default", ...FORMATS] as (Format | "default")[]).map(f => ({
-        label: `${f === "default" ? "Date + time + countdown" : FORMAT_NAMES[f]}:  ${preview(date, f)}`,
-        onPress: () => { hide(); copy(f === "default" ? defaultCode(date) : code(date, f), f === "default" ? "timestamp" : FORMAT_NAMES[f].toLowerCase()); },
-    }));
-    sheets.showSimpleActionSheet({
-        key: "QuickChatTimestamp",
-        header: { title: `Timestamp: ${preview(date, "F")}`, onClose: hide },
-        options: rows,
-    });
-    return true;
 }

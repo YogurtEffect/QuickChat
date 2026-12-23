@@ -1,5 +1,5 @@
 // QuickChat for Vendetta-family mods (Distra, Kettu, Revenge...): AI commands (/ask /fix /style /emojify /translate),
-// saved phrases, timestamps (timestamp.ts), long-press Translate (translateButton.ts), /quickchat help (help.ts).
+// saved phrases, {time} timestamps (timestamp.ts), long-press Translate (translateButton.ts), /quickchat help (help.ts).
 // Sends ONLY the text you type to Google Gemini. With "Send automatically" on (default), the result is
 // sent to the chat as your message, once per command you run (like Discord's own /shrug).
 // With it off, the result is shown only to you and copied, so you can send it yourself.
@@ -10,7 +10,7 @@ import Settings from "./Settings";
 import { cfg, DEFAULT_MODEL } from "./config";
 import { patchTranslateButton } from "./translateButton";
 import { HELP_MARKDOWN } from "./help";
-import { CHEAT_SHEET, defaultCode, code, FORMATS, FORMAT_NAMES, parseWhen, patchSendConversion, preview, showFormatPopup } from "./timestamp";
+import { patchSendConversion } from "./timestamp";
 
 // Distra APIs are read straight from the `vendetta` object each time they are
 // used, like the Commands plugin. Going through the bundler's import wrapper
@@ -352,23 +352,6 @@ const deletePhraseCommand = phraseCmd("deletephrase", "Delete one of your saved 
     return showLocal(ctx.channel.id, `Deleted phrase **${found}**.`);
 });
 
-// ---------- /timestamp ----------
-const timestampCommand = phraseCmd("timestamp", "Make a Discord timestamp. Type help for examples.", [
-    textOption("time", "e.g. 1/1 4pm, friday 8pm, in 2h (or help)"),
-], (args, ctx) => {
-    const input = opt(args, "time");
-    if (/^(help|\?)$/i.test(input)) return showLocal(ctx.channel.id, CHEAT_SHEET);
-    const r = parseWhen(input);
-    if (!r) return showLocal(ctx.channel.id, `QuickChat: couldn't understand "${input}" as a time.\n\n${CHEAT_SHEET}`);
-    try { if (showFormatPopup(r.date)) return null; } catch { }
-    // No popup on this Discord version: list the codes instead and copy the default one.
-    const lines = [`**${preview(r.date, "F")}** — copy a code below into your message:`,
-        `Date + time + countdown: \`${defaultCode(r.date)}\``,
-        ...FORMATS.map(f => `${FORMAT_NAMES[f]} (${preview(r.date, f)}): \`${code(r.date, f)}\``)];
-    try { setClipboard(defaultCode(r.date)); lines.push("", "-# Copied date + time + countdown"); } catch { }
-    return showLocal(ctx.channel.id, lines.join("\n"));
-});
-
 // ---------- /quickchat: list everything ----------
 const helpCommand = phraseCmd("quickchat", "List every QuickChat command. Only you see it.", [],
     (args, ctx) => showLocal(ctx.channel.id, HELP_MARKDOWN));
@@ -379,7 +362,7 @@ const onLoad = () => {
     const added: string[] = [];
     // Each command separately, so one failing never takes the other down
     for (const cmd of [askCommand, translateCommand, styleCommand, fixCommand, emojifyCommand,
-        savePhraseCommand, phraseCommand, phrasesCommand, deletePhraseCommand, timestampCommand, helpCommand]) {
+        savePhraseCommand, phraseCommand, phrasesCommand, deletePhraseCommand, helpCommand]) {
         try {
             unregisters.push(registerCommand(cmd));
             added.push("/" + cmd.name);

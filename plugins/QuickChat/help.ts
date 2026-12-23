@@ -15,7 +15,8 @@ export const HELP_SECTIONS: [string, [string, string][]][] = [
     ["Timestamps", [
         ["{1/1 4pm} in a message", "becomes date + time + countdown when you send"],
         ["{friday 8pm R}", "just one format: t T d D f F R"],
-        ["/timestamp time:", "menu with every format; tap to copy (time:help = cheat sheet)"],
+        ["Formats", "t 16:00 · T 16:00:00 · d 01/01 · D 1 January · f date+time · F with weekday · R in 5 hours"],
+        ["Times", "4pm · 16:30 · noon · tonight · tomorrow 18:00 · friday 8pm · 1/1 4pm · in 2h 30m"],
     ]],
     ["Saved phrases", [
         ["/savephrase name: text:", "save a message (\\n = new line)"],

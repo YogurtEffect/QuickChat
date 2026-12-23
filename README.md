@@ -13,7 +13,6 @@ Handy Discord tools for **phone** (Distra, Kettu, Revenge, ...) and **PC** (Equi
 | Translate your message | `/translate text:<message> to:<language>` | ✅ | – | ✅ |
 | Translate someone's message | Long-press it → **Translate** | ✅ | – | – |
 | Timestamps in messages | Write `{1/1 4pm}` in a message | ✅ | – | – |
-| Timestamp menu | `/timestamp time:<when>` | ✅ | – | – |
 | Saved phrases | `/savephrase`, `/phrase`, `/phrases`, `/deletephrase` | ✅ | – | – |
 | List all commands | `/quickchat` | ✅ | – | – |
 
@@ -100,8 +99,7 @@ Discord timestamps show a time in **everyone's own timezone and language**. Date
   - A time that has already passed today means tomorrow; a date without a year that has passed means next year.
   - Braces that aren't a time are left alone, and nothing inside `code` is changed.
   - Turn it off with **Convert {times} in messages** in settings.
-- **`/timestamp time:friday 8pm`** opens a menu with every format and a preview. Tap one to copy its code, then paste it into your message.
-- **`/timestamp time:help`** shows this cheat sheet in Discord.
+- `/quickchat` shows the formats and times in Discord.
 
 ### Saved phrases (phone)
 Save messages you send often and send them with one command.
