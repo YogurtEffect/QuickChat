@@ -75,7 +75,7 @@ The PC version has `/ask`, `/fix`, `/style` and `/emojify`. It's a custom plugin
 ## Using it
 
 ### AI commands
-- **`/ask prompt:<question>`**: answers are **short by default** (1-3 casual sentences, plain text, made for chat). Turn off **Short answers** in settings for longer replies. This only affects `/ask`.
+- **`/ask prompt:<question>`**: the answer reads like a normal message you typed yourself, not an AI reply: casual, no "Great question!", no bold text, lists or dashes. It's **short by default** (a sentence or two). Turn off **Short answers** in settings for longer replies.
 - **`/fix text:<message>`**: fixes spelling, grammar and punctuation, keeping your tone.
 - **`/style style:<style> text:<message>`**: rewrites your message in a style. Ideas: funny, polite, shorter, formal, casual, flirty, sarcastic, dramatic, wholesome, gen z slang, pirate, shakespeare. On phone you type the style and anything works ("like a cowboy"); on PC you pick from a list.
 - **`/emojify text:<message>`**: adds a few fitting emojis without changing your words.

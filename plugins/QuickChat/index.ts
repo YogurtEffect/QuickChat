@@ -11,6 +11,7 @@ import { cfg, DEFAULT_MODEL } from "./config";
 import { patchTranslateButton } from "./translateButton";
 import { HELP_MARKDOWN } from "./help";
 import { patchSendShortcuts } from "./shortcuts";
+import { askPrompt, humanize } from "./human";
 
 // Distra APIs are read straight from the `vendetta` object each time they are
 // used, like the Commands plugin. Going through the bundler's import wrapper
@@ -21,9 +22,6 @@ const findByProps = (...props: string[]) => vendetta.metro.findByProps(...props)
 const showToast = (msg: string) => vendetta.ui.toasts.showToast(msg);
 const setClipboard = (text: string) => vendetta.metro.common.clipboard.setString(text);
 
-const SHORT_PROMPT =
-    "You are answering a question the user will paste into a Discord chat. " +
-    "Reply briefly and casually, usually 1-3 sentences, plain text, no headings, no citations.";
 
 const translatePrompt = (lang: string) =>
     `You are a translator. Translate the user's message into ${lang}. ` +
@@ -148,7 +146,7 @@ async function sendToChat(channelId: string, content: string) {
 }
 
 // Shared flow: check key, call Gemini, then send the result (or show it only to you)
-async function run(ctx: any, shown: string, prompt: string, system: string, search: boolean) {
+async function run(ctx: any, shown: string, prompt: string, system: string, search: boolean, clean?: (s: string) => string) {
     const channelId = ctx.channel.id;
     try {
         if (!String(cfg("apiKey") ?? "").trim()) {
@@ -158,7 +156,7 @@ async function run(ctx: any, shown: string, prompt: string, system: string, sear
         const r = await gemini(prompt, system, search);
         if (!r.ok) return showLocal(channelId, `QuickChat: ${fit(r.text)}`);
 
-        const result = fit(r.text);
+        const result = fit(clean ? clean(r.text) : r.text);
         if (cfg("autoSend")) {
             try {
                 await sendToChat(channelId, result);
@@ -196,7 +194,7 @@ const askCommand = {
     execute: async (args: any[], ctx: any) => {
         const prompt = opt(args, "prompt");
         if (!prompt) return null;
-        return run(ctx, quote(prompt), prompt, cfg("shortAnswers") ? SHORT_PROMPT : "", !!cfg("googleSearch"));
+        return run(ctx, quote(prompt), prompt, askPrompt(cfg("shortAnswers") !== false), !!cfg("googleSearch"), humanize);
     },
 };
 
